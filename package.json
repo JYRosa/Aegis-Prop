@@ -1,0 +1,16 @@
+{
+  "name": "fullstack-project",
+  "version": "1.0.0",
+  "description": "Web(React) + Mobile(React Native) + Backend(Node.js) monorepo",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "web",
+    "mobile"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace backend",
+    "dev:web": "npm run dev --workspace web",
+    "start:mobile": "npm run start --workspace mobile"
+  }
+}
