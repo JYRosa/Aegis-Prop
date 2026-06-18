@@ -1,0 +1,15 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev # 방금 만든 개발용 레시피를 쓰라고 지정
+    ports:
+      - "5173:5173"
+    volumes:
+      # 윈도우의 현재 폴더(.)와 도커 안의 /app 폴더를 파이프로 연결!
+      - .:/app
+      # 단, 패키지가 엉키지 않게 node_modules는 도커 안의 것을 쓴다는 의미
+      - /app/node_modules
+# 윈도우 환경에서 파일 변경을 더 잘 감지하게 해주는 추가 설정
+    environment:
+      - CHOKIDAR_USEPOLLING=true

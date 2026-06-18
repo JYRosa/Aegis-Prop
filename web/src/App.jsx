@@ -1,28 +1,17 @@
-import { useEffect, useState } from "react";
-import { fetchUsers } from "./api/client.js";
+import { Routes, Route } from "react-router-dom";
+import MainLayout from "./layout/MainLayout.jsx";
+import MainPage from "./pages/MainPage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import CommunityPage from "./pages/CommunityPage.jsx";
 
 export default function App() {
-  const [users, setUsers] = useState([]);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    fetchUsers()
-      .then(setUsers)
-      .catch((err) => setError(err.message));
-  }, []);
-
   return (
-    <main style={{ fontFamily: "sans-serif", padding: "2rem" }}>
-      <h1>Web Frontend (React)</h1>
-      <p>Backend API에서 불러온 사용자 목록입니다.</p>
-      {error && <p style={{ color: "red" }}>에러: {error}</p>}
-      <ul>
-        {users.map((user) => (
-          <li key={user.id}>
-            {user.name} ({user.email})
-          </li>
-        ))}
-      </ul>
-    </main>
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route index element={<MainPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="community" element={<CommunityPage />} />
+      </Route>
+    </Routes>
   );
 }
