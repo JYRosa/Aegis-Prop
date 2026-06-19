@@ -1,116 +1,5 @@
 import { useState } from "react";
-import styled from "styled-components";
-
-const Wrapper = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-`;
-
-const TopBar = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  font-size: 1.9rem;
-  font-weight: 800;
-  color: #111827;
-`;
-
-const WriteButton = styled.button`
-  padding: 0.65rem 1.25rem;
-  border: 1px solid #111827;
-  border-radius: 8px;
-  background: #111827;
-  color: #ffffff;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover {
-    background: #1f2937;
-  }
-`;
-
-const SearchBar = styled.form`
-  display: flex;
-  gap: 0.5rem;
-`;
-
-const SearchInput = styled.input`
-  flex: 1;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  outline: none;
-
-  &:focus {
-    border-color: #6b7280;
-  }
-`;
-
-const SearchButton = styled.button`
-  padding: 0.7rem 1.5rem;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #f9fafb;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #374151;
-  cursor: pointer;
-
-  &:hover {
-    background: #f3f4f6;
-  }
-`;
-
-const List = styled.ul`
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 2px solid #e5e7eb;
-`;
-
-const HeaderRow = styled.li`
-  display: grid;
-  grid-template-columns: 64px 1fr 120px 120px 80px;
-  gap: 1rem;
-  padding: 0.85rem 1rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #6b7280;
-  border-bottom: 1px solid #e5e7eb;
-`;
-
-const PostRow = styled.li`
-  display: grid;
-  grid-template-columns: 64px 1fr 120px 120px 80px;
-  gap: 1rem;
-  padding: 1rem;
-  font-size: 0.95rem;
-  color: #374151;
-  border-bottom: 1px solid #f3f4f6;
-
-  &:hover {
-    background: #fafafa;
-  }
-`;
-
-const Cell = styled.span`
-  text-align: ${({ $align }) => $align || "left"};
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
-const PostTitle = styled(Cell)`
-  font-weight: 600;
-  color: #111827;
-`;
+import "./CommunityPage.css";
 
 const DUMMY_POSTS = [
   {
@@ -160,41 +49,59 @@ export default function CommunityPage() {
   };
 
   return (
-    <Wrapper>
-      <TopBar>
-        <Title>커뮤니티</Title>
-        <WriteButton type="button">글쓰기</WriteButton>
-      </TopBar>
+    <section className="community">
+      <div className="community__topbar">
+        <div className="community__heading">
+          <span className="community__eyebrow">Community</span>
+          <h1 className="community__title">커뮤니티</h1>
+        </div>
+        <button type="button" className="community__write">
+          글쓰기
+        </button>
+      </div>
 
-      <SearchBar onSubmit={handleSearch}>
-        <SearchInput
+      <form className="community__search" onSubmit={handleSearch}>
+        <input
           type="text"
+          className="community__search-input"
           placeholder="게시글 제목을 검색하세요"
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
         />
-        <SearchButton type="submit">검색</SearchButton>
-      </SearchBar>
+        <button type="submit" className="community__search-button">
+          검색
+        </button>
+      </form>
 
-      <List>
-        <HeaderRow>
-          <Cell $align="center">번호</Cell>
-          <Cell>제목</Cell>
-          <Cell $align="center">작성자</Cell>
-          <Cell $align="center">작성일</Cell>
-          <Cell $align="center">조회수</Cell>
-        </HeaderRow>
+      <ul className="community__list">
+        <li className="community__row community__row--header">
+          <span className="community__cell community__cell--center">번호</span>
+          <span className="community__cell">제목</span>
+          <span className="community__cell community__cell--center">작성자</span>
+          <span className="community__cell community__cell--center">작성일</span>
+          <span className="community__cell community__cell--center">조회수</span>
+        </li>
 
         {DUMMY_POSTS.map((post) => (
-          <PostRow key={post.id}>
-            <Cell $align="center">{post.id}</Cell>
-            <PostTitle>{post.title}</PostTitle>
-            <Cell $align="center">{post.author}</Cell>
-            <Cell $align="center">{post.createdAt}</Cell>
-            <Cell $align="center">{post.views}</Cell>
-          </PostRow>
+          <li className="community__row community__row--post" key={post.id}>
+            <span className="community__cell community__cell--center">
+              {post.id}
+            </span>
+            <span className="community__cell community__cell--title">
+              {post.title}
+            </span>
+            <span className="community__cell community__cell--center">
+              {post.author}
+            </span>
+            <span className="community__cell community__cell--center">
+              {post.createdAt}
+            </span>
+            <span className="community__cell community__cell--center">
+              {post.views}
+            </span>
+          </li>
         ))}
-      </List>
-    </Wrapper>
+      </ul>
+    </section>
   );
 }

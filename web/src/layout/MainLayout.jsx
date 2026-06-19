@@ -1,29 +1,16 @@
 import { Outlet } from "react-router-dom";
-import styled from "styled-components";
 import Header from "../components/Header.jsx";
-
-const Page = styled.div`
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  font-family: system-ui, -apple-system, sans-serif;
-`;
-
-const Content = styled.main`
-  flex: 1;
-  padding: 2rem 1.5rem;
-  max-width: 960px;
-  width: 100%;
-  margin: 0 auto;
-`;
+import "./MainLayout.css";
 
 export default function MainLayout() {
   return (
-    <Page>
+    <div className="layout">
+      <div className="layout__glow layout__glow--one" aria-hidden="true" />
+      <div className="layout__glow layout__glow--two" aria-hidden="true" />
       <Header />
-      <Content>
+      <main className="layout__content">
         <Outlet />
-      </Content>
-    </Page>
+      </main>
+    </div>
   );
 }
