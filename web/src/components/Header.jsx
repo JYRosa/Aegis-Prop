@@ -1,20 +1,75 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
-import { getRoleLabel } from "../auth/roleHelpers.js";
-import { ROLES, ROLE_STATUS } from "../auth/roleTypes.js";
-import RoleSwitcher from "./account/RoleSwitcher.jsx";
+import {
+  CommunityIcon,
+  HomeIcon,
+  LoginIcon,
+  LogoutIcon,
+  MyPageIcon,
+} from "./icons.jsx";
 import "./Header.css";
 
-const ALL_ROLES = [ROLES.CUSTOMER, ROLES.LANDLORD, ROLES.REALTOR];
+function NavPill({ to, end, label, icon: Icon, onClick, iconOnly = false }) {
+  const pillClass = iconOnly ? " header__nav-pill--icon-only" : "";
+
+  const className = ({ isActive } = {}) =>
+    `header__nav-pill${pillClass}${isActive ? " header__nav-pill--active" : ""}`;
+
+  const content = (
+    <>
+      <Icon className="header__nav-pill-icon" aria-hidden="true" />
+      {!iconOnly && (
+        <span className="header__nav-pill-label">{label}</span>
+      )}
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={`header__nav-pill header__nav-pill--btn${pillClass}`}
+        onClick={onClick}
+        aria-label={label}
+        title={label}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      className={className}
+      aria-label={label}
+      title={label}
+    >
+      {content}
+    </NavLink>
+  );
+}
+
+function AuthNavPill() {
+  const { pathname } = useLocation();
+  const isActive = pathname === "/login" || pathname === "/signup";
+
+  return (
+    <NavLink
+      to="/login"
+      className={`header__nav-pill${isActive ? " header__nav-pill--active" : ""}`}
+      aria-label="로그인"
+      title="로그인 / 회원가입"
+    >
+      <LoginIcon className="header__nav-pill-icon" aria-hidden="true" />
+      <span className="header__nav-pill-label">로그인</span>
+    </NavLink>
+  );
+}
 
 export default function Header() {
-  const { isAuthenticated, activeRoleType, roles, logout, loading } =
-    useAccountRoles();
-
-  const ownedTypes = roles
-    .filter((r) => r.status === ROLE_STATUS.ACTIVE)
-    .map((r) => r.type);
-  const canAddRole = ALL_ROLES.some((type) => !ownedTypes.includes(type));
+  const { isAuthenticated, logout, loading } = useAccountRoles();
 
   return (
     <header className="header">
@@ -46,44 +101,32 @@ export default function Header() {
         </svg>
         <span className="header__brand-name">Aegis Prop</span>
       </NavLink>
-      <nav className="header__nav">
-        <NavLink to="/" end className="header__link">
-          홈
-        </NavLink>
-        <NavLink to="/community" className="header__link">
-          커뮤니티
-        </NavLink>
-        {loading ? (
-          <span className="header__role">…</span>
-        ) : isAuthenticated ? (
-          <>
-            <span className="header__role" title="현재 활성 역할">
-              {getRoleLabel(activeRoleType)}
-            </span>
-            <RoleSwitcher />
-            {canAddRole && (
-              <NavLink to="/account/roles" className="header__link">
-                역할 추가
-              </NavLink>
-            )}
-            <button
-              type="button"
-              className="header__link header__logout"
-              onClick={logout}
-            >
-              로그아웃
-            </button>
-          </>
-        ) : (
-          <>
-            <NavLink to="/login" className="header__link">
-              로그인
-            </NavLink>
-            <NavLink to="/signup" className="header__link">
-              회원가입
-            </NavLink>
-          </>
+
+      <nav className="header__nav" aria-label="주요 메뉴">
+        <NavPill to="/" end label="홈" icon={HomeIcon} iconOnly />
+
+        <NavPill
+          to="/community"
+          label="커뮤니티"
+          icon={CommunityIcon}
+          iconOnly
+        />
+
+        {!loading && isAuthenticated && (
+          <NavPill
+            to="/account"
+            label="마이페이지"
+            icon={MyPageIcon}
+            iconOnly
+          />
         )}
+
+        {!loading &&
+          (isAuthenticated ? (
+            <NavPill label="로그아웃" icon={LogoutIcon} onClick={logout} />
+          ) : (
+            <AuthNavPill />
+          ))}
       </nav>
     </header>
   );
