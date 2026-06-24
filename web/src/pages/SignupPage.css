@@ -1,0 +1,620 @@
+/* ── Full-screen signup shell ── */
+.signup-page {
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  width: 100vw;
+  min-height: calc(100vh - 68px);
+  padding: 2rem 1.5rem 4rem;
+  background: var(--bg);
+}
+
+.signup-page__inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.signup-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.signup-page__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.signup-page__title {
+  margin: 0.35rem 0 0;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.signup-page__login-link {
+  flex-shrink: 0;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--off-white);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.signup-page__login-link:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+}
+
+/* ── Step progress ── */
+.signup__progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.signup__progress-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  background: var(--soft-gray);
+  border: 1px solid var(--border);
+  opacity: 0.55;
+  transition: all 0.3s ease;
+}
+
+.signup__progress-item--active,
+.signup__progress-item--done {
+  opacity: 1;
+  background: var(--off-white);
+}
+
+.signup__progress-item--active {
+  border-color: var(--charcoal);
+}
+
+.signup__progress-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--charcoal);
+  color: var(--off-white);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.signup__progress-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.signup__progress-item--active .signup__progress-label {
+  color: var(--text);
+}
+
+/* ── Bento container + step animation ── */
+.signup-page__bento {
+  animation: signupStepIn 0.4s ease;
+}
+
+@keyframes signupStepIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.signup__step {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.signup__back {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.signup__back:hover {
+  color: var(--text);
+}
+
+.signup__step-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.signup__step-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.signup__step-title--did {
+  color: var(--charcoal);
+}
+
+.signup__step-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.signup__badge {
+  align-self: flex-start;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.signup__badge--easy {
+  background: #eef4ff;
+  color: #1a4a8a;
+}
+
+.signup__badge--secure {
+  background: #1a1a1a;
+  color: var(--off-white);
+}
+
+.signup__badge--done {
+  background: #e8f5ee;
+  color: #1a6b3c;
+}
+
+/* ── Step 1: Role cards (Bento) ── */
+.signup__role-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+.signup__role-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--off-white);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.signup__role-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-hover);
+  box-shadow: 0 12px 32px rgba(26, 26, 26, 0.1);
+}
+
+.signup__role-card--badge:hover {
+  border-color: var(--charcoal);
+}
+
+.signup__role-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.signup__role-sub {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.signup__role-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.signup__role-desc {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.signup__role-card--owned {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.signup__role-card--owned:hover {
+  transform: none;
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.signup__role-owned {
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+}
+
+/* ── Step 2: Customer auth (light/easy) ── */
+.signup__auth-section {
+  padding: 1.25rem;
+  border-radius: 16px;
+  background: var(--off-white);
+  border: 1px solid var(--border);
+}
+
+.signup__auth-label {
+  margin: 0 0 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.signup__auth-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+
+.signup__auth-row--triple {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.signup__auth-btn {
+  padding: 0.85rem 0.5rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.signup__auth-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.signup__auth-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.signup__auth-btn--pass {
+  background: #eef4ff;
+  border-color: #b8cfe8;
+  color: #1a4a8a;
+}
+
+.signup__auth-btn--toss {
+  background: #eef0ff;
+  border-color: #b8bce8;
+  color: #2d3a8a;
+}
+
+.signup__auth-btn--google {
+  background: #fff;
+  color: #444;
+}
+
+.signup__auth-btn--kakao {
+  background: #fee500;
+  border-color: #e6cf00;
+  color: #3c1e1e;
+}
+
+.signup__auth-btn--naver {
+  background: #03c75a;
+  border-color: #02a84a;
+  color: #fff;
+}
+
+.signup__email-link {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.signup__email-link:hover {
+  color: var(--text);
+  transform: translateY(-2px);
+}
+
+/* ── Step 2: DID auth (heavy/secure) ── */
+.signup__step--auth-did .signup__auth-section {
+  display: none;
+}
+
+.signup__did-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 2.5rem 1.5rem;
+  border-radius: 20px;
+  background: var(--charcoal);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 48px rgba(26, 26, 26, 0.25);
+}
+
+.signup__did-icon {
+  font-size: 2.5rem;
+  filter: grayscale(1) brightness(2);
+}
+
+.signup__did-btn {
+  width: 100%;
+  max-width: 360px;
+  padding: 1rem 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--off-white);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.signup__did-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+}
+
+.signup__did-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.signup__tooltip {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  background: var(--soft-gray);
+  border: 1px dashed var(--border-hover);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.signup__tooltip strong {
+  color: var(--text);
+}
+
+/* ── Step 3: Profile ── */
+.signup__profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: var(--off-white);
+  border: 1px solid var(--border);
+}
+
+.signup__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.signup__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.signup__input {
+  padding: 0.7rem 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  font-size: 0.98rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.signup__input--readonly {
+  color: var(--muted);
+  border-bottom-style: dashed;
+  cursor: not-allowed;
+}
+
+.signup__input.is-error {
+  border-bottom-color: #c0392b;
+}
+
+.signup__input--inline {
+  flex: 1;
+  min-width: 0;
+}
+
+.signup__error {
+  font-size: 0.78rem;
+  color: #c0392b;
+}
+
+.signup__error--center {
+  text-align: center;
+}
+
+.signup__extra {
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.signup__inline {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-end;
+}
+
+.signup__action-btn {
+  flex-shrink: 0;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--charcoal);
+  border-radius: 9999px;
+  background: var(--charcoal);
+  color: var(--off-white);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.signup__action-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: transparent;
+  color: var(--charcoal);
+}
+
+.signup__status {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #c0392b;
+}
+
+.signup__status--success {
+  color: #1a6b3c;
+}
+
+.signup__notice {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  background: var(--soft-gray);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.signup__notice--secure {
+  border-left: 3px solid var(--charcoal);
+}
+
+.signup__submit {
+  width: 100%;
+  padding: 0.95rem;
+  border: 1px solid var(--charcoal);
+  border-radius: 9999px;
+  background: var(--charcoal);
+  color: var(--off-white);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.signup__submit:hover {
+  transform: translateY(-4px);
+  background: transparent;
+  color: var(--charcoal);
+}
+
+@media (min-width: 640px) {
+  .signup__role-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .signup__role-card {
+    min-height: 200px;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 560px) {
+  .signup__profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .signup__auth-row--triple {
+    grid-template-columns: 1fr;
+  }
+
+  .signup__inline {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .signup__action-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .signup__progress-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signup-page__bento {
+    animation: none;
+  }
+
+  .signup__role-card:hover,
+  .signup__auth-btn:hover,
+  .signup__did-btn:hover,
+  .signup__submit:hover,
+  .signup__action-btn:hover {
+    transform: none;
+  }
+}
