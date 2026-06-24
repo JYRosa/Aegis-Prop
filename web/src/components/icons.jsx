@@ -51,13 +51,61 @@ export function ScaleIcon(props) {
   );
 }
 
+export function HomeIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M4 10.5 12 4l8 6.5" />
+      <path d="M6 9.5V19a1 1 0 0 0 1 1h3.5v-5h3V20H17a1 1 0 0 0 1-1V9.5" />
+    </svg>
+  );
+}
+
+export function UserIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </svg>
+  );
+}
+
+export function LogoutIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5" />
+      <path d="M14 12H22" />
+      <path d="M19 9l3 3-3 3" />
+    </svg>
+  );
+}
+
+export function LoginIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5" />
+      <path d="M14 12H4" />
+      <path d="M7 9 4 12l3 3" />
+    </svg>
+  );
+}
+
+export function MyPageIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+      <path d="M17 4.5h3v3" />
+      <path d="M20 4.5l-4.5 4.5" />
+    </svg>
+  );
+}
+
 export function CommunityIcon(props) {
   return (
     <svg {...baseProps} {...props}>
-      <circle cx="9" cy="7" r="3.2" />
-      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
-      <path d="M16 4.2a3.2 3.2 0 0 1 0 6" />
-      <path d="M17 13.4a6.5 6.5 0 0 1 4.5 6.2" />
+      <path d="M5 4.5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-5.2L8.5 19.5V15.5H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z" />
+      <path d="M8.5 9h7" />
+      <path d="M8.5 12h4.5" />
     </svg>
   );
 }

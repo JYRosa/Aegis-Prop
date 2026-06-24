@@ -51,8 +51,70 @@
 
 .header__nav {
   display: flex;
-  gap: 1.75rem;
+  align-items: center;
+  gap: 0.4rem;
   margin-left: auto;
+}
+
+.header__nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 9999px;
+  color: var(--muted);
+  border: 1px solid transparent;
+  background: transparent;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.header__nav-pill-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.header__nav-pill-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.header__nav-pill:hover {
+  color: var(--text);
+  background: var(--soft-gray);
+  border-color: var(--border);
+  transform: translateY(-2px);
+}
+
+.header__nav-pill--active {
+  color: var(--text);
+  background: var(--off-white);
+  border-color: var(--border);
+  box-shadow: 0 2px 8px rgba(26, 26, 26, 0.06);
+}
+
+.header__nav-pill--btn {
+  cursor: pointer;
+  font: inherit;
+}
+
+.header__nav-pill--btn:hover {
+  color: var(--text);
+  background: var(--soft-gray);
+  border-color: var(--border);
+}
+
+.header__nav-pill--icon-only {
+  padding: 0.45rem;
+  border-radius: 12px;
+}
+
+.header__nav-pill--icon-only .header__nav-pill-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .header__link {
@@ -85,20 +147,6 @@
   background: var(--text);
 }
 
-.header__role {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.header__logout {
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  padding: 0;
-}
-
 @media (max-width: 768px) {
   .header {
     padding: 0 1.25rem;
@@ -106,7 +154,7 @@
   }
 
   .header__nav {
-    gap: 1.1rem;
+    gap: 0.25rem;
   }
 
   .header__brand-name {
@@ -115,5 +163,11 @@
 
   .header__brand-mark {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__nav-pill:hover {
+    transform: none;
   }
 }

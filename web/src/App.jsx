@@ -5,6 +5,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 import AddRolePage from "./pages/AddRolePage.jsx";
 import CommunityPage from "./pages/CommunityPage.jsx";
+import MyPage from "./pages/MyPage.jsx";
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="signup" element={<SignupPage />} />
         <Route path="account/roles" element={<AddRolePage />} />
+        <Route path="account" element={<MyPage />} />
         <Route path="community" element={<CommunityPage />} />
       </Route>
     </Routes>
