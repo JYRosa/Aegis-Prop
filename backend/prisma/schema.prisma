@@ -1,0 +1,73 @@
+// Prisma 스키마 — Aegis-Prop 통합 계정 + 커뮤니티
+// PostgreSQL 기준 (roles 배열은 enum[] 로 저장)
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// 사용자 권한 역할 (복수 보유 가능)
+enum Role {
+  TENANT   // 임차인 (프론트: customer)
+  LANDLORD // 집주인
+  BROKER   // 공인중개사 (프론트: realtor)
+}
+
+/// 통합 계정 사용자
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique // 이메일 또는 ID 대용 (선택 입력 가능)
+  password  String
+  name      String
+  phone     String?
+  birthDate String?  @map("birth_date")
+  /// 복수 역할 — ['TENANT', 'LANDLORD', 'BROKER'] 조합
+  roles     Role[]
+  /// DID·간편인증 연동용 고유 식별값 (CI/DI)
+  ciDi      String?  @unique @map("ci_di")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  posts    Post[]
+  comments Comment[]
+
+  @@map("users")
+}
+
+/// 커뮤니티 게시글
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  content   String   @db.Text
+  viewCount Int      @default(0) @map("view_count")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  authorId String @map("author_id")
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  comments Comment[]
+
+  @@index([createdAt])
+  @@map("posts")
+}
+
+/// 게시글 댓글
+model Comment {
+  id        String   @id @default(cuid())
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  postId String @map("post_id")
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  authorId String @map("author_id")
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@map("comments")
+}

@@ -1,11 +1,20 @@
 import { NavLink } from "react-router-dom";
 import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
 import { getRoleLabel } from "../auth/roleHelpers.js";
+import { ROLES, ROLE_STATUS } from "../auth/roleTypes.js";
 import RoleSwitcher from "./account/RoleSwitcher.jsx";
 import "./Header.css";
 
+const ALL_ROLES = [ROLES.CUSTOMER, ROLES.LANDLORD, ROLES.REALTOR];
+
 export default function Header() {
-  const { isAuthenticated, activeRoleType, logout } = useAccountRoles();
+  const { isAuthenticated, activeRoleType, roles, logout, loading } =
+    useAccountRoles();
+
+  const ownedTypes = roles
+    .filter((r) => r.status === ROLE_STATUS.ACTIVE)
+    .map((r) => r.type);
+  const canAddRole = ALL_ROLES.some((type) => !ownedTypes.includes(type));
 
   return (
     <header className="header">
@@ -35,9 +44,7 @@ export default function Header() {
           <line x1="75" y1="45" x2="50" y2="55" stroke="#F9FAFB" strokeWidth="2" />
           <line x1="50" y1="25" x2="50" y2="55" stroke="#F9FAFB" strokeWidth="2" />
         </svg>
-        <span className="header__brand-name">
-          Aegis Prop
-        </span>
+        <span className="header__brand-name">Aegis Prop</span>
       </NavLink>
       <nav className="header__nav">
         <NavLink to="/" end className="header__link">
@@ -46,23 +53,36 @@ export default function Header() {
         <NavLink to="/community" className="header__link">
           커뮤니티
         </NavLink>
-        {isAuthenticated ? (
+        {loading ? (
+          <span className="header__role">…</span>
+        ) : isAuthenticated ? (
           <>
             <span className="header__role" title="현재 활성 역할">
               {getRoleLabel(activeRoleType)}
             </span>
             <RoleSwitcher />
-            <button type="button" className="header__link header__logout" onClick={mypage}>
-              마이페이지
-            </button>
-            <button type="button" className="header__link header__logout" onClick={logout}>
+            {canAddRole && (
+              <NavLink to="/account/roles" className="header__link">
+                역할 추가
+              </NavLink>
+            )}
+            <button
+              type="button"
+              className="header__link header__logout"
+              onClick={logout}
+            >
               로그아웃
             </button>
           </>
         ) : (
-          <NavLink to="/login" className="header__link">
-            로그인
-          </NavLink>
+          <>
+            <NavLink to="/login" className="header__link">
+              로그인
+            </NavLink>
+            <NavLink to="/signup" className="header__link">
+              회원가입
+            </NavLink>
+          </>
         )}
       </nav>
     </header>

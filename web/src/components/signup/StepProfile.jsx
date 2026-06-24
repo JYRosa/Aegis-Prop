@@ -13,6 +13,7 @@ export default function StepProfile({
   onLicenseVerified,
   onSubmit,
   onBack,
+  submitting = false,
 }) {
   const [licenseStatus, setLicenseStatus] = useState({ loading: false, message: "" });
 
@@ -78,6 +79,19 @@ export default function StepProfile({
             value={auth.birthDate}
             readOnly
             aria-readonly="true"
+          />
+        </FormField>
+
+        <FormField id="email" label="이메일" error={errors.email}>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            className={inputClass("email")}
+            placeholder="you@example.com"
+            value={form.email ?? ""}
+            onChange={onChange}
+            autoComplete="email"
           />
         </FormField>
 
@@ -162,8 +176,8 @@ export default function StepProfile({
         </p>
       )}
 
-      <button type="submit" className="signup__submit">
-        회원가입 완료
+      <button type="submit" className="signup__submit" disabled={submitting}>
+        {submitting ? "가입 중…" : "회원가입 완료"}
       </button>
     </form>
   );

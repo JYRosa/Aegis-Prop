@@ -10,6 +10,7 @@ export default function LoginStepCredentials({
   onChange,
   onSubmit,
   onBack,
+  submitting = false,
 }) {
   const inputClass = (field) =>
     `signup__input${errors[field] ? " is-error" : ""}`;
@@ -85,8 +86,8 @@ export default function LoginStepCredentials({
         />
       </FormField>
 
-      <button type="submit" className="signup__submit">
-        로그인
+      <button type="submit" className="signup__submit" disabled={submitting}>
+        {submitting ? "로그인 중…" : "로그인"}
       </button>
     </form>
   );

@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import AuthProgress, { LOGIN_LABELS } from "../components/signup/SignupProgress.jsx";
 import StepRoleSelect from "../components/signup/StepRoleSelect.jsx";
 import StepAuth from "../components/signup/StepAuth.jsx";
@@ -8,11 +9,16 @@ import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
 import { useLoginFlow } from "../auth/useLoginFlow.js";
 import { isCustomerRole } from "../auth/roleHelpers.js";
 import { getActiveRoleTypes } from "../auth/roleModel.js";
+import { ApiError } from "../api/client.js";
 import "../pages/SignupPage.css";
 import "./LoginPage.css";
 
 export default function LoginPage() {
+  const navigate = useNavigate();
   const { login, account: sessionAccount } = useAccountRoles();
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
   const {
     step,
     roleType,
@@ -28,23 +34,35 @@ export default function LoginPage() {
     goBack,
   } = useLoginFlow();
 
-  const completeLogin = (completedAccount) => {
-    // TODO: 로그인 API — 서버 응답의 roles[]로 통합 계정 상태 교체
-    console.log("로그인 완료:", completedAccount);
-    login(completedAccount);
-  };
-
   const onAuthSuccess = (result) => {
     const completedAccount = handleAuthSuccess(result);
     if (completedAccount) {
-      completeLogin(completedAccount);
+      // 고객 간편인증 — 추후 소셜 API 연동 전까지 이메일 로그인 유도
+      handleEmailLogin();
     }
   };
 
-  const onCredentialsSubmit = (event) => {
+  const onCredentialsSubmit = async (event) => {
+    event.preventDefault();
+    setFormError("");
+
     const completedAccount = handleCredentialsSubmit(event);
-    if (completedAccount) {
-      completeLogin(completedAccount);
+    if (!completedAccount) return;
+
+    setSubmitting(true);
+
+    try {
+      await login({
+        email: credentials.email.trim(),
+        password: credentials.password,
+      });
+      navigate("/community");
+    } catch (error) {
+      setFormError(
+        error instanceof ApiError ? error.message : "로그인에 실패했습니다.",
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -66,6 +84,10 @@ export default function LoginPage() {
           labels={LOGIN_LABELS}
           ariaLabel="로그인 진행 단계"
         />
+
+        {formError && (
+          <p className="signup__error signup__error--center">{formError}</p>
+        )}
 
         <div className="signup-page__bento" key={step}>
           {step === LOGIN_STEPS.ROLE && (
@@ -97,6 +119,7 @@ export default function LoginPage() {
               onChange={handleCredentialsChange}
               onSubmit={onCredentialsSubmit}
               onBack={goBack}
+              submitting={submitting}
             />
           )}
         </div>

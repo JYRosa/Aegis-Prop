@@ -1,0 +1,22 @@
+# 백엔드 개발용 PostgreSQL
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: aegis-prop-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aegis
+      POSTGRES_PASSWORD: aegis
+      POSTGRES_DB: aegis_prop
+    ports:
+      - "5432:5432"
+    volumes:
+      - aegis_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aegis -d aegis_prop"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  aegis_pgdata:
