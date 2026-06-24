@@ -74,10 +74,9 @@ export default function MainPage() {
           </article>
         ))}
 
-        <article className="tile tile--wide">
+        <article className="tile--wide">
           <div className="feature__top">
             <VerifiedIcon />
-            <span className="feature__no">03</span>
           </div>
           <h3 className="feature__title">스마트 보증금 에스크로</h3>
           <p className="feature__text">

@@ -1,7 +1,12 @@
 import { NavLink } from "react-router-dom";
+import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
+import { getRoleLabel } from "../auth/roleHelpers.js";
+import RoleSwitcher from "./account/RoleSwitcher.jsx";
 import "./Header.css";
 
 export default function Header() {
+  const { isAuthenticated, activeRoleType, logout } = useAccountRoles();
+
   return (
     <header className="header">
       <NavLink to="/" className="header__brand" aria-label="Aegis Prop 홈">
@@ -41,9 +46,24 @@ export default function Header() {
         <NavLink to="/community" className="header__link">
           커뮤니티
         </NavLink>
-        <NavLink to="/login" className="header__link">
-          로그인
-        </NavLink>
+        {isAuthenticated ? (
+          <>
+            <span className="header__role" title="현재 활성 역할">
+              {getRoleLabel(activeRoleType)}
+            </span>
+            <RoleSwitcher />
+            <button type="button" className="header__link header__logout" onClick={mypage}>
+              마이페이지
+            </button>
+            <button type="button" className="header__link header__logout" onClick={logout}>
+              로그아웃
+            </button>
+          </>
+        ) : (
+          <NavLink to="/login" className="header__link">
+            로그인
+          </NavLink>
+        )}
       </nav>
     </header>
   );

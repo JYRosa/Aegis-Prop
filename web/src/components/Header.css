@@ -85,6 +85,20 @@
   background: var(--text);
 }
 
+.header__role {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.header__logout {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
 @media (max-width: 768px) {
   .header {
     padding: 0 1.25rem;
