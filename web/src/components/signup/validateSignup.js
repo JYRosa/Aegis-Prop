@@ -4,6 +4,14 @@ import { MIN_PASSWORD_LENGTH, ROLES } from "../../auth/index.js";
 export function validateProfileForm(form, roleType) {
   const errors = {};
 
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!form.email?.trim()) {
+    errors.email = "이메일을 입력해 주세요.";
+  } else if (!EMAIL_REGEX.test(form.email.trim())) {
+    errors.email = "올바른 이메일 형식이 아닙니다.";
+  }
+
   if (!form.password) {
     errors.password = "비밀번호를 입력해 주세요.";
   } else if (form.password.length < MIN_PASSWORD_LENGTH) {

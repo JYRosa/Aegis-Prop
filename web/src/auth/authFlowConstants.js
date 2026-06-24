@@ -13,6 +13,7 @@ export const LOGIN_STEPS = {
 export const MIN_PASSWORD_LENGTH = 8;
 
 export const INITIAL_PROFILE = {
+  email: "",
   password: "",
   confirmPassword: "",
   licenseNumber: "",

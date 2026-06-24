@@ -3,6 +3,7 @@ import MainLayout from "./layout/MainLayout.jsx";
 import MainPage from "./pages/MainPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
+import AddRolePage from "./pages/AddRolePage.jsx";
 import CommunityPage from "./pages/CommunityPage.jsx";
 
 export default function App() {
@@ -12,6 +13,7 @@ export default function App() {
         <Route index element={<MainPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="signup" element={<SignupPage />} />
+        <Route path="account/roles" element={<AddRolePage />} />
         <Route path="community" element={<CommunityPage />} />
       </Route>
     </Routes>

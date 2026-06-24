@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import AuthProgress, { SIGNUP_LABELS } from "../components/signup/SignupProgress.jsx";
 import StepRoleSelect from "../components/signup/StepRoleSelect.jsx";
 import StepAuth from "../components/signup/StepAuth.jsx";
@@ -7,10 +8,16 @@ import { STEPS } from "../auth/authFlowConstants.js";
 import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
 import { useSignupFlow } from "../auth/useSignupFlow.js";
 import { getActiveRoleTypes } from "../auth/roleModel.js";
+import { buildSignupPayload } from "../utils/accountMapper.js";
+import { ApiError } from "../api/client.js";
 import "./SignupPage.css";
 
 export default function SignupPage() {
-  const { login, account: sessionAccount } = useAccountRoles();
+  const navigate = useNavigate();
+  const { signup, account: sessionAccount } = useAccountRoles();
+  const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
   const {
     step,
     roleType,
@@ -25,13 +32,23 @@ export default function SignupPage() {
     goBack,
   } = useSignupFlow();
 
-  const onSubmit = (event) => {
+  const onSubmit = async (event) => {
     const completedAccount = handleSubmit(event);
-    if (!completedAccount) return;
+    if (!completedAccount || !auth || !roleType) return;
 
-    // TODO: 회원가입 API — 서버가 통합 계정 + roles[] 반환 시 login()으로 교체
-    console.log("회원가입 완료:", completedAccount);
-    login(completedAccount);
+    setFormError("");
+    setSubmitting(true);
+
+    try {
+      await signup(buildSignupPayload({ auth, profile, roleType }));
+      navigate("/community");
+    } catch (error) {
+      setFormError(
+        error instanceof ApiError ? error.message : "회원가입에 실패했습니다.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -52,6 +69,10 @@ export default function SignupPage() {
           labels={SIGNUP_LABELS}
           ariaLabel="회원가입 진행 단계"
         />
+
+        {formError && (
+          <p className="signup__error signup__error--center">{formError}</p>
+        )}
 
         <div className="signup-page__bento" key={step}>
           {step === STEPS.ROLE && (
@@ -79,6 +100,7 @@ export default function SignupPage() {
               onLicenseVerified={handleLicenseVerified}
               onSubmit={onSubmit}
               onBack={goBack}
+              submitting={submitting}
             />
           )}
         </div>
