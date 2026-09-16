@@ -1,47 +1,63 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import AuthProgress, { SIGNUP_LABELS } from "../components/signup/SignupProgress.jsx";
-import StepRoleSelect from "../components/signup/StepRoleSelect.jsx";
-import StepAuth from "../components/signup/StepAuth.jsx";
-import StepProfile from "../components/signup/StepProfile.jsx";
-import { STEPS } from "../auth/authFlowConstants.js";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import FormField from "../components/signup/FormField.jsx";
 import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
-import { useSignupFlow } from "../auth/useSignupFlow.js";
-import { getActiveRoleTypes } from "../auth/roleModel.js";
-import { buildSignupPayload } from "../utils/accountMapper.js";
+import { getSafeNextPath, loginPath } from "../auth/redirect.js";
+import { validateSignupForm } from "../auth/validateAuth.js";
 import { ApiError } from "../api/client.js";
 import "./SignupPage.css";
 
+const INITIAL_FORM = {
+  name: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+};
+
 export default function SignupPage() {
-  const navigate = useNavigate();
-  const { signup, account: sessionAccount } = useAccountRoles();
+  const { signup, isAuthenticated, loading } = useAccountRoles();
+  const [searchParams] = useSearchParams();
+  const nextPath = getSafeNextPath(searchParams.get("next"));
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const {
-    step,
-    roleType,
-    auth,
-    profile,
-    errors,
-    selectRole,
-    handleAuthSuccess,
-    handleProfileChange,
-    handleLicenseVerified,
-    handleSubmit,
-    goBack,
-  } = useSignupFlow();
+  if (!loading && isAuthenticated) {
+    return <Navigate to={nextPath} replace />;
+  }
 
-  const onSubmit = async (event) => {
-    const completedAccount = handleSubmit(event);
-    if (!completedAccount || !auth || !roleType) return;
+  const inputClass = (field) =>
+    `signup__input${errors[field] ? " is-error" : ""}`;
 
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+    }
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const nextErrors = validateSignupForm(form);
+    setErrors(nextErrors);
     setFormError("");
+
+    if (Object.keys(nextErrors).length > 0) return;
+
     setSubmitting(true);
 
     try {
-      await signup(buildSignupPayload({ auth, profile, roleType }));
-      navigate("/community");
+      await signup({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+      });
     } catch (error) {
       setFormError(
         error instanceof ApiError ? error.message : "회원가입에 실패했습니다.",
@@ -59,51 +75,92 @@ export default function SignupPage() {
             <span className="signup-page__eyebrow">Aegis Property</span>
             <h1 className="signup-page__title gradient-text">회원가입</h1>
           </div>
-          <Link to="/login" className="signup-page__login-link">
+          <Link to={loginPath(nextPath)} className="signup-page__login-link">
             로그인
           </Link>
         </header>
-
-        <AuthProgress
-          step={step}
-          labels={SIGNUP_LABELS}
-          ariaLabel="회원가입 진행 단계"
-        />
 
         {formError && (
           <p className="signup__error signup__error--center">{formError}</p>
         )}
 
-        <div className="signup-page__bento" key={step}>
-          {step === STEPS.ROLE && (
-            <StepRoleSelect
-              onSelect={selectRole}
-              ownedRoleTypes={getActiveRoleTypes(sessionAccount)}
-            />
-          )}
+        <form
+          className="signup__step signup__step--profile"
+          onSubmit={handleSubmit}
+          noValidate
+        >
+          <div className="signup__step-head">
+            <span className="signup__badge signup__badge--easy">이메일 가입</span>
+            <h2 className="signup__step-title">계정 정보를 입력해 주세요</h2>
+            <p className="signup__step-desc">
+              이메일과 비밀번호로 가입하면 계약서 분석을 바로 이용할 수 있습니다.
+            </p>
+          </div>
 
-          {step === STEPS.AUTH && roleType && (
-            <StepAuth
-              roleType={roleType}
-              onSuccess={handleAuthSuccess}
-              onBack={goBack}
+          <FormField id="name" label="이름" error={errors.name}>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              className={inputClass("name")}
+              placeholder="이름"
+              value={form.name}
+              onChange={handleChange}
+              autoComplete="name"
+              aria-invalid={Boolean(errors.name)}
             />
-          )}
+          </FormField>
 
-          {step === STEPS.PROFILE && roleType && auth?.verified && (
-            <StepProfile
-              roleType={roleType}
-              auth={auth}
-              form={profile}
-              errors={errors}
-              onChange={handleProfileChange}
-              onLicenseVerified={handleLicenseVerified}
-              onSubmit={onSubmit}
-              onBack={goBack}
-              submitting={submitting}
+          <FormField id="email" label="이메일" error={errors.email}>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              className={inputClass("email")}
+              placeholder="you@example.com"
+              value={form.email}
+              onChange={handleChange}
+              autoComplete="email"
+              aria-invalid={Boolean(errors.email)}
             />
-          )}
-        </div>
+          </FormField>
+
+          <FormField id="password" label="비밀번호" error={errors.password}>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              className={inputClass("password")}
+              placeholder="8자 이상 입력"
+              value={form.password}
+              onChange={handleChange}
+              autoComplete="new-password"
+              aria-invalid={Boolean(errors.password)}
+            />
+          </FormField>
+
+          <FormField
+            id="confirmPassword"
+            label="비밀번호 확인"
+            error={errors.confirmPassword}
+          >
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              className={inputClass("confirmPassword")}
+              placeholder="비밀번호를 한 번 더 입력"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              autoComplete="new-password"
+              aria-invalid={Boolean(errors.confirmPassword)}
+            />
+          </FormField>
+
+          <button type="submit" className="signup__submit" disabled={submitting}>
+            {submitting ? "가입 중…" : "회원가입"}
+          </button>
+        </form>
       </div>
     </div>
   );

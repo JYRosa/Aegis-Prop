@@ -100,6 +100,27 @@ export function MyPageIcon(props) {
   );
 }
 
+export function UploadIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M12 16V4" />
+      <path d="M8 8l4-4 4 4" />
+      <path d="M20 16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2" />
+    </svg>
+  );
+}
+
+export function FileSearchIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6" />
+      <circle cx="11.5" cy="14.5" r="2.5" />
+      <path d="M13.3 16.3 15 18" />
+    </svg>
+  );
+}
+
 export function CommunityIcon(props) {
   return (
     <svg {...baseProps} {...props}>

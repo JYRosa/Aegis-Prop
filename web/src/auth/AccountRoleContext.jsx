@@ -8,42 +8,39 @@ import {
 } from "react";
 import * as authApi from "../api/authApi.js";
 import * as userApi from "../api/userApi.js";
-import { apiUserToAccount } from "../utils/accountMapper.js";
-import {
-  activateRole,
-  addRole,
-  createAccountState,
-  getActiveRole,
-  getRoleByType,
-  hasRoleType,
-  switchActiveRole,
-  updateRole,
-} from "./roleModel.js";
-import { ROLE_STATUS } from "./roleTypes.js";
 
 const TOKEN_KEY = "aegis_token";
 
 const AccountRoleContext = createContext(null);
 
-/**
- * 통합 계정 + 다중 역할 전역 상태.
- * JWT 토큰과 백엔드 API를 연동합니다.
- */
+function toUser(payload) {
+  if (!payload?.id) return null;
+  return {
+    id: payload.id,
+    email: payload.email ?? "",
+    name: payload.name ?? "",
+  };
+}
+
 export function AccountRoleProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
-  const [account, setAccount] = useState(() => createAccountState());
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(Boolean(localStorage.getItem(TOKEN_KEY)));
 
-  const isAuthenticated = Boolean(token && account.userId);
-  const activeRole = useMemo(() => getActiveRole(account), [account]);
+  const isAuthenticated = Boolean(token && user);
 
-  const applySession = useCallback((nextToken, user) => {
+  const applySession = useCallback((nextToken, nextUser) => {
     setToken(nextToken);
-    setAccount(apiUserToAccount(user));
+    setUser(toUser(nextUser));
     localStorage.setItem(TOKEN_KEY, nextToken);
   }, []);
 
-  /** 앱 기동 시 토큰으로 세션 복원 */
+  const clearSession = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    setToken(null);
+    setUser(null);
+  }, []);
+
   useEffect(() => {
     if (!token) {
       setLoading(false);
@@ -55,13 +52,9 @@ export function AccountRoleProvider({ children }) {
     (async () => {
       try {
         const res = await userApi.getMe(token);
-        if (!cancelled) setAccount(apiUserToAccount(res.data));
+        if (!cancelled) setUser(toUser(res.data));
       } catch {
-        if (!cancelled) {
-          localStorage.removeItem(TOKEN_KEY);
-          setToken(null);
-          setAccount(createAccountState());
-        }
+        if (!cancelled) clearSession();
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -70,7 +63,7 @@ export function AccountRoleProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, clearSession]);
 
   const login = useCallback(
     async (credentials) => {
@@ -91,95 +84,20 @@ export function AccountRoleProvider({ children }) {
   );
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken(null);
-    setAccount(createAccountState());
-  }, []);
-
-  const switchRole = useCallback((roleId) => {
-    setAccount((prev) => switchActiveRole(prev, roleId));
-  }, []);
-
-  /** 로컬 UI용 역할 추가 (인증 플로우) */
-  const addRoleToAccount = useCallback((roleType, overrides = {}) => {
-    let createdRole = null;
-
-    setAccount((prev) => {
-      const result = addRole(prev, roleType, {
-        status: ROLE_STATUS.PENDING,
-        ...overrides,
-      });
-      createdRole = result.role;
-      return result.account;
-    });
-
-    return createdRole;
-  }, []);
-
-  /** API — 통합 계정에 역할 추가 */
-  const addRolesViaApi = useCallback(
-    async (apiRoles) => {
-      if (!token) throw new Error("로그인이 필요합니다.");
-
-      const res = await userApi.addRoles(token, apiRoles);
-      applySession(res.data.token, res.data.user);
-      return res.data;
-    },
-    [token, applySession],
-  );
-
-  const updateAccountRole = useCallback((roleId, patch) => {
-    setAccount((prev) => updateRole(prev, roleId, patch));
-  }, []);
-
-  const activateAccountRole = useCallback((roleId) => {
-    setAccount((prev) => activateRole(prev, roleId));
-  }, []);
+    clearSession();
+  }, [clearSession]);
 
   const value = useMemo(
     () => ({
       token,
-      account,
-      user: account.userId
-        ? {
-            id: account.userId,
-            email: account.email,
-            name: activeRole?.auth?.name,
-            roles: account.roles.map((r) => r.type),
-          }
-        : null,
-      roles: account.roles,
-      activeRole,
-      activeRoleId: account.activeRoleId,
-      activeRoleType: activeRole?.type ?? null,
+      user,
       isAuthenticated,
       loading,
       login,
       signup,
       logout,
-      switchRole,
-      addRoleToAccount,
-      addRolesViaApi,
-      updateAccountRole,
-      activateAccountRole,
-      hasRoleType: (roleType) => hasRoleType(account, roleType),
-      getRoleByType: (roleType) => getRoleByType(account, roleType),
     }),
-    [
-      token,
-      account,
-      activeRole,
-      isAuthenticated,
-      loading,
-      login,
-      signup,
-      logout,
-      switchRole,
-      addRoleToAccount,
-      addRolesViaApi,
-      updateAccountRole,
-      activateAccountRole,
-    ],
+    [token, user, isAuthenticated, loading, login, signup, logout],
   );
 
   return (

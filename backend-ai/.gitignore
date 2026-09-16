@@ -1,0 +1,12 @@
+node_modules
+rag_env/
+venv/
+.env
+__pycache__/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.onnx
+my_vector_db/
+*.sqlite3
