@@ -1,7 +1,9 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
+import { loginPath } from "../auth/redirect.js";
 import {
   CommunityIcon,
+  FileSearchIcon,
   HomeIcon,
   LoginIcon,
   LogoutIcon,
@@ -52,12 +54,13 @@ function NavPill({ to, end, label, icon: Icon, onClick, iconOnly = false }) {
 }
 
 function AuthNavPill() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const isActive = pathname === "/login" || pathname === "/signup";
+  const next = `${pathname}${search}`;
 
   return (
     <NavLink
-      to="/login"
+      to={loginPath(next)}
       className={`header__nav-pill${isActive ? " header__nav-pill--active" : ""}`}
       aria-label="로그인"
       title="로그인 / 회원가입"
@@ -104,6 +107,13 @@ export default function Header() {
 
       <nav className="header__nav" aria-label="주요 메뉴">
         <NavPill to="/" end label="홈" icon={HomeIcon} iconOnly />
+
+        <NavPill
+          to="/analyze"
+          label="계약서 분석"
+          icon={FileSearchIcon}
+          iconOnly
+        />
 
         <NavPill
           to="/community"

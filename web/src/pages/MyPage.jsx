@@ -1,15 +1,11 @@
 import { Link } from "react-router-dom";
 import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
-import { getRoleLabel } from "../auth/roleHelpers.js";
-import { ROLES, ROLE_STATUS } from "../auth/roleTypes.js";
-import RoleSwitcher from "../components/account/RoleSwitcher.jsx";
+import { loginPath } from "../auth/redirect.js";
 import "./MyPage.css";
 import "./SignupPage.css";
 
-const ALL_ROLES = [ROLES.CUSTOMER, ROLES.LANDLORD, ROLES.REALTOR];
-
 export default function MyPage() {
-  const { isAuthenticated, user, roles, logout, loading } = useAccountRoles();
+  const { isAuthenticated, user, logout, loading } = useAccountRoles();
 
   if (loading) {
     return (
@@ -27,18 +23,13 @@ export default function MyPage() {
         <div className="signup-page__inner">
           <h1 className="signup-page__title gradient-text">마이페이지</h1>
           <p className="signup__step-desc">로그인 후 이용할 수 있습니다.</p>
-          <Link to="/login" className="signup-page__login-link">
+          <Link to={loginPath("/account")} className="signup-page__login-link">
             로그인하기
           </Link>
         </div>
       </div>
     );
   }
-
-  const ownedTypes = roles
-    .filter((r) => r.status === ROLE_STATUS.ACTIVE)
-    .map((r) => r.type);
-  const canAddRole = ALL_ROLES.some((type) => !ownedTypes.includes(type));
 
   return (
     <div className="signup-page my-page">
@@ -55,24 +46,6 @@ export default function MyPage() {
             <p className="my-page__name">{user?.name ?? "회원"}</p>
             <p className="my-page__email">{user?.email ?? "-"}</p>
           </div>
-
-          <div className="my-page__section">
-            <p className="my-page__label">활성 역할</p>
-            <RoleSwitcher />
-            <ul className="my-page__roles">
-              {roles
-                .filter((r) => r.status === ROLE_STATUS.ACTIVE)
-                .map((role) => (
-                  <li key={role.id}>{getRoleLabel(role.type)}</li>
-                ))}
-            </ul>
-          </div>
-
-          {canAddRole && (
-            <Link to="/account/roles" className="signup__submit my-page__link">
-              역할 추가하기
-            </Link>
-          )}
 
           <button
             type="button"

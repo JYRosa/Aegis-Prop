@@ -100,7 +100,7 @@ export default function CommunityPage() {
           className="community__write"
           onClick={() => {
             if (!isAuthenticated) {
-              navigate("/login");
+              navigate("/login?next=/community");
               return;
             }
             setShowWrite((prev) => !prev);

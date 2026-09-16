@@ -570,6 +570,15 @@
   color: var(--charcoal);
 }
 
+.signup__submit:disabled,
+.signup__submit:disabled:hover {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  background: var(--charcoal);
+  color: var(--off-white);
+}
+
 @media (min-width: 640px) {
   .signup__role-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -614,6 +623,7 @@
   .signup__auth-btn:hover,
   .signup__did-btn:hover,
   .signup__submit:hover,
+  .signup__submit:disabled,
   .signup__action-btn:hover {
     transform: none;
   }
