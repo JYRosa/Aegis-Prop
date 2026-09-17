@@ -17,12 +17,14 @@ model User {
   email     String   @unique
   password  String
   name      String
+  nickname  String   @unique
   phone     String?
   birthDate String?  @map("birth_date")
   createdAt DateTime @default(now()) @map("created_at")
 
-  posts    Post[]
-  comments Comment[]
+  posts         Post[]
+  comments      Comment[]
+  specialTerms  SpecialTerm[]
 
   @@map("users")
 }
@@ -40,12 +42,13 @@ model Post {
   author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   comments Comment[]
+  images   String[]  @default([])
 
   @@index([createdAt])
   @@map("posts")
 }
 
-/// 게시글 댓글
+/// 게시글 댓글 (parentId가 있으면 대댓글, 깊이 제한 없음)
 model Comment {
   id        String   @id @default(cuid())
   content   String   @db.Text
@@ -57,6 +60,24 @@ model Comment {
   authorId String @map("author_id")
   author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
+  parentId String?   @map("parent_id")
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentReplies")
+
   @@index([postId])
+  @@index([parentId])
   @@map("comments")
+}
+
+/// 계약서 이미지에서 추출한 특약사항 (OCR 전체 텍스트·분석 결과는 저장하지 않음)
+model SpecialTerm {
+  id        String   @id @default(cuid())
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("special_terms")
 }

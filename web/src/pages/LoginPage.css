@@ -1,5 +1,3 @@
-/* 로그인 페이지 — SignupPage.css 셸 재사용, 로그인 전용 보조 스타일 */
-
-.login-page .signup-page__login-link:hover {
-  transform: translateY(-4px);
+.login-page .signup__step--profile {
+  max-width: 28rem;
 }

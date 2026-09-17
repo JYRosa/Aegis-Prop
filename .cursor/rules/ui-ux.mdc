@@ -1,64 +1,32 @@
 ---
-description: Aegis-Prop 프론트엔드 UI/UX 디자인 가이드라인 (극단적 다크 모노톤 + 벤토 박스)
+description: Aegis-Prop 프론트엔드 UI — 절제된 부동산/법률 서비스 톤
 globs: web/**/*.{jsx,tsx,css}
 alwaysApply: true
 ---
 
-# Aegis-Prop UI/UX 가이드라인
+# Aegis-Prop UI/UX
 
-프론트엔드를 작성할 때 아래를 무조건 따른다. 본 프로젝트는 Tailwind가 아닌
-**일반 CSS 파일 + className**을 사용하므로, Tailwind 클래스 의도를 동일한 의미의
-CSS로 구현한다. 색/효과는 `web/src/index.css`의 CSS 변수를 우선 사용한다.
+Tailwind가 아니라 **일반 CSS + className**을 쓴다. 색은 `web/src/index.css` 변수를 우선 사용한다.
 
-## 색상 (Color)
+## 색상
 
-- 유치한 색상 전면 배제. 무채색 모노톤만 사용.
-- 배경은 단일 검정이 아니라 **오프화이트 · 소프트그레이 · 깊은 차콜블랙** 3색을
-  조합해 깊이감을 만든다.
-  - 오프화이트 `#faf9f6` (`--off-white`)
-  - 소프트그레이 `#e6e4de` (`--soft-gray`)
-  - 깊은 차콜블랙 `#1a1a1a` (`--charcoal`)
-  - 페이지 베이스 `#f4f2ee` (`--bg`)
-- 텍스트: 차콜 `#1a1a1a`(`--text`), 다크 타일 위에서는 오프화이트로 반전
-  (`--text-invert`). 보조 회색은 `--muted` `#6b6b66` / `--muted-2` `#9a9a93`.
-- 벤토 타일마다 세 톤을 번갈아 배치해 비대칭 + 명암 대비를 만든다.
+따뜻한 뉴트럴. 보라/파란 그라데이션, 글로우, 글래스모피즘은 쓰지 않는다.
 
-## 타이포그래피 (Typography)
+- 배경 `#F7F6F2` (`--bg`)
+- 본문 `#171717` (`--text`)
+- 보조 `#6B6B67` (`--muted`)
+- 테두리 `#DDDDD7` (`--border`)
+- 강조는 짙은 네이비/블랙(`--charcoal`)만, 최소한으로
 
-- 제목: `letter-spacing: -0.03em`(tracking-tight) + `font-weight: 800`(extrabold).
-- 그라데이션 텍스트가 필요하면 흰색→회색(`from #fff to #6b7280`):
-  `.gradient-text` 유틸 사용 (`background-clip: text`).
+## 타이포
 
-## 레이아웃 (Layout)
+- 한국어 가독성 우선. Pretendard / 시스템 고딕.
+- 제목은 굵되 과하게 크지 않게. weight는 400 / 500 / 650 정도만.
+- letter-spacing은 제목 `-0.025em`, 본문 `-0.01em`.
 
-- 단순 격자 대신 **벤토 박스(Bento Box)** 비대칭 레이아웃 사용.
-- 타일마다 `grid-column`/`grid-row` span을 다르게 줘 크기를 비대칭으로.
+## 레이아웃
 
-## 효과 (Effects)
-
-- 테두리: 아주 연한 차콜 `rgba(26,26,26,0.1)` (`--border`),
-  다크 타일 위에서는 `rgba(255,255,255,0.12)` (`--border-on-dark`).
-- 카드 배경: 오프화이트/소프트그레이(`--off-white`/`--soft-gray`),
-  강조 타일은 차콜(`--charcoal`) + 텍스트 반전.
-- 배경에 은은한 블러 글로우: 큰 원형 요소 + `filter: blur(120px)` +
-  낮은 투명도(밝은 배경에선 차콜/소프트그레이 톤)로 깊이감 추가.
-
-## 인터랙션 (Interaction)
-
-- 모든 버튼/카드: `transition: all 0.3s ease;` + hover 시 `transform: translateY(-4px)`.
-- hover 시 테두리를 `rgba(255,255,255,0.3)` (`--border-hover`)로 밝힌다.
-- `@media (prefers-reduced-motion: reduce)`에서는 transform/transition 제거.
-
-## 예시
-
-```css
-.card {
-  background: var(--surface-glass);
-  border: 1px solid var(--border);
-  transition: all 0.3s ease;
-}
-.card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border-hover);
-}
-```
+- 정보 계층, divider, typography, grid로 구성한다.
+- 모든 블록을 둥근 카드로 감싸지 않는다. border-radius는 필요할 때만 2–4px.
+- 아이콘·이모지 장식은 쓰지 않는다.
+- box-shadow, hover translateY, 블러 글로우는 쓰지 않는다.

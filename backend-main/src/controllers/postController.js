@@ -23,9 +23,19 @@ export const getPost = asyncHandler(async (req, res) => {
   });
 });
 
+/** POST /api/v1/posts/:id/views */
+export const incrementView = asyncHandler(async (req, res) => {
+  const result = await postService.incrementPostView(req.params.id);
+
+  res.json({
+    success: true,
+    data: result,
+  });
+});
+
 /** POST /api/v1/posts */
 export const createPost = asyncHandler(async (req, res) => {
-  const post = await postService.createPost(req.user.id, req.body);
+  const post = await postService.createPost(req.user.id, req.body, req.files);
 
   res.status(201).json({
     success: true,
@@ -36,7 +46,12 @@ export const createPost = asyncHandler(async (req, res) => {
 
 /** PUT /api/v1/posts/:id */
 export const updatePost = asyncHandler(async (req, res) => {
-  const post = await postService.updatePost(req.params.id, req.body);
+  const post = await postService.updatePost(
+    req.params.id,
+    req.body,
+    req.files,
+    req.post?.images ?? [],
+  );
 
   res.json({
     success: true,
@@ -47,7 +62,10 @@ export const updatePost = asyncHandler(async (req, res) => {
 
 /** DELETE /api/v1/posts/:id */
 export const deletePost = asyncHandler(async (req, res) => {
-  const result = await postService.deletePost(req.params.id);
+  const result = await postService.deletePost(
+    req.params.id,
+    req.post?.images ?? [],
+  );
 
   res.json({
     success: true,

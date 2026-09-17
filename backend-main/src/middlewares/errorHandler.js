@@ -19,9 +19,16 @@ export function errorHandler(err, req, res, next) {
   // Prisma unique constraint 위반 (이메일 중복 등)
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2002") {
+      const target = err.meta?.target;
+      const isNickname =
+        (Array.isArray(target) && target.includes("nickname")) ||
+        (typeof target === "string" && target.includes("nickname"));
+
       return res.status(409).json({
         success: false,
-        message: "이미 사용 중인 이메일입니다.",
+        message: isNickname
+          ? "이미 사용 중인 닉네임입니다."
+          : "이미 사용 중인 이메일입니다.",
       });
     }
 

@@ -21,7 +21,7 @@ export default function MyPage() {
     return (
       <div className="signup-page">
         <div className="signup-page__inner">
-          <h1 className="signup-page__title gradient-text">마이페이지</h1>
+          <h1 className="signup-page__title">마이페이지</h1>
           <p className="signup__step-desc">로그인 후 이용할 수 있습니다.</p>
           <Link to={loginPath("/account")} className="signup-page__login-link">
             로그인하기
@@ -37,13 +37,13 @@ export default function MyPage() {
         <header className="signup-page__header">
           <div>
             <span className="signup-page__eyebrow">Account</span>
-            <h1 className="signup-page__title gradient-text">마이페이지</h1>
+            <h1 className="signup-page__title">마이페이지</h1>
           </div>
         </header>
 
         <div className="signup__step my-page__card">
           <div className="my-page__profile">
-            <p className="my-page__name">{user?.name ?? "회원"}</p>
+            <p className="my-page__name">{user?.nickname ?? "회원"}</p>
             <p className="my-page__email">{user?.email ?? "-"}</p>
           </div>
 

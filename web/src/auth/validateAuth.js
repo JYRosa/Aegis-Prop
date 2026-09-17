@@ -9,6 +9,15 @@ export function validateSignupForm(form) {
     errors.name = "이름을 입력해 주세요.";
   }
 
+  if (!form.nickname?.trim()) {
+    errors.nickname = "닉네임을 입력해 주세요.";
+  } else if (
+    form.nickname.trim().length < 2 ||
+    form.nickname.trim().length > 20
+  ) {
+    errors.nickname = "닉네임은 2자 이상 20자 이하여야 합니다.";
+  }
+
   if (!form.email?.trim()) {
     errors.email = "이메일을 입력해 주세요.";
   } else if (!EMAIL_REGEX.test(form.email.trim())) {

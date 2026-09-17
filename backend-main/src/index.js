@@ -7,12 +7,14 @@ import { prisma } from "./config/prisma.js";
 import v1Router from "./routes/v1.js";
 import healthRouter from "./routes/health.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
+import { uploadsRoot, ensurePostUploadsDir } from "./utils/uploads.js";
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
+app.use("/uploads", express.static(uploadsRoot));
 
 // 인프라 헬스체크 (DB 연결 포함)
 app.use("/api/health", healthRouter);
@@ -26,6 +28,7 @@ async function startServer() {
   try {
     // 서버 기동 시 DB 연결 확인
     await prisma.$connect();
+    await ensurePostUploadsDir();
     console.log("✓ PostgreSQL 연결 성공");
 
     app.listen(env.port, () => {
