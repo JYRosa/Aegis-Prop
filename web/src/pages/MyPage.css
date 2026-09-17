@@ -1,26 +1,43 @@
 .my-page__card {
-  gap: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  padding-top: 0.25rem;
 }
 
 .my-page__profile {
-  padding-bottom: 1rem;
+  padding: 0.15rem 0 1.25rem;
   border-bottom: 1px solid var(--border);
 }
 
 .my-page__name {
   margin: 0;
-  font-size: 1.35rem;
-  font-weight: 800;
+  font-size: 1.1rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .my-page__email {
-  margin: 0.35rem 0 0;
-  font-size: 0.9rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.92rem;
   color: var(--muted);
 }
 
-.my-page__logout {
-  width: 100%;
-  margin-top: 0.5rem;
+.my-page__logout,
+.signup__back {
+  align-self: flex-start;
+  min-height: 2.4rem;
+  padding: 0 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.my-page__logout:hover,
+.signup__back:hover {
+  border-color: var(--text);
 }

@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { UploadIcon, FileSearchIcon } from "../components/icons.jsx";
+import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
+import { analyzeContract } from "../api/contractApi.js";
 import "./ContractAnalyzePage.css";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,image/heic";
@@ -13,6 +15,7 @@ function formatSize(bytes) {
 }
 
 export default function ContractAnalyzePage() {
+  const { token } = useAccountRoles();
   const [files, setFiles] = useState([]);
   const [dragOver, setDragOver] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -68,21 +71,8 @@ export default function ContractAnalyzePage() {
     setError("");
 
     try {
-      const formData = new FormData();
-      files.forEach((file) => formData.append("files", file));
-
-      const res = await fetch("/api/ai/analyze", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(data.detail || `분석 실패 (${res.status})`);
-      }
-
-      setResult(data);
+      const payload = await analyzeContract(token, files);
+      setResult(payload.data);
     } catch (err) {
       setError(err.message || "분석 중 오류가 발생했습니다.");
     } finally {
@@ -94,7 +84,7 @@ export default function ContractAnalyzePage() {
     <div className="analyze-page">
       <header className="analyze-page__header">
         <span className="analyze-page__eyebrow">Risk Check</span>
-        <h1 className="analyze-page__title gradient-text">계약서 분석</h1>
+        <h1 className="analyze-page__title">계약서 분석</h1>
         <p className="analyze-page__desc">
           계약서 이미지를 업로드하면 AI가 특약사항을 추출하고 독소조항과 위험
           요소를 자동으로 점검합니다. 최대 {MAX_FILES}장까지 업로드할 수 있습니다.
@@ -192,7 +182,7 @@ export default function ContractAnalyzePage() {
             <div className="analyze-spinner" />
             <p>AI가 계약서를 분석하고 있습니다…</p>
             <p className="analyze-result__loading-sub">
-              OCR 텍스트 인식 → 특약사항 추출 → 판례 검색 → 위험도 분석
+              OCR 스캔 → 특약사항 추출 → 전처리 → 판례 검색 → 위험도 분석
             </p>
           </div>
         </div>
@@ -200,38 +190,41 @@ export default function ContractAnalyzePage() {
 
       {result && (
         <div className="analyze-results">
-          {result.special_terms && (
-            <section className="analyze-result">
-              <h2 className="analyze-result__title">
-                <FileSearchIcon width={20} height={20} />
-                추출된 특약사항
-              </h2>
-              <pre className="analyze-result__text">{result.special_terms}</pre>
-            </section>
-          )}
+          {result.special_terms ? (
+            <>
+              <section className="analyze-result">
+                <h2 className="analyze-result__title">
+                  <FileSearchIcon width={20} height={20} />
+                  추출된 특약사항
+                </h2>
+                <pre className="analyze-result__text">{result.special_terms}</pre>
+                {result.saved && (
+                  <p className="analyze-result__notice">특약사항이 계정에 저장되었습니다.</p>
+                )}
+              </section>
 
-          {!result.special_terms && result.ocr_text && (
+              <section className="analyze-result analyze-result--main">
+                <h2 className="analyze-result__title">AI 분석 결과</h2>
+                <div className="analyze-result__text">{result.analysis}</div>
+              </section>
+
+              {result.rag_context && (
+                <section className="analyze-result analyze-result--muted">
+                  <h2 className="analyze-result__title">참고 판례 · 법령</h2>
+                  <pre className="analyze-result__text">{result.rag_context}</pre>
+                </section>
+              )}
+            </>
+          ) : (
             <section className="analyze-result analyze-result--muted">
               <h2 className="analyze-result__title">
                 <FileSearchIcon width={20} height={20} />
-                OCR 인식 텍스트
+                특약사항을 찾지 못했습니다
               </h2>
               <p className="analyze-result__notice">
-                특약사항 영역을 자동 감지하지 못해 전체 텍스트로 분석했습니다.
+                특약 영역을 감지하지 못해 분석을 진행하지 않았습니다. 특약이
+                보이는 페이지를 선명하게 다시 올려 주세요.
               </p>
-              <pre className="analyze-result__text">{result.ocr_text}</pre>
-            </section>
-          )}
-
-          <section className="analyze-result analyze-result--main">
-            <h2 className="analyze-result__title">AI 분석 결과</h2>
-            <div className="analyze-result__text">{result.analysis}</div>
-          </section>
-
-          {result.rag_context && (
-            <section className="analyze-result analyze-result--muted">
-              <h2 className="analyze-result__title">참고 판례 · 법령</h2>
-              <pre className="analyze-result__text">{result.rag_context}</pre>
             </section>
           )}
         </div>

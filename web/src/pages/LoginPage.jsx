@@ -71,7 +71,7 @@ export default function LoginPage() {
         <header className="signup-page__header">
           <div>
             <span className="signup-page__eyebrow">Aegis Property</span>
-            <h1 className="signup-page__title gradient-text">로그인</h1>
+            <h1 className="signup-page__title">로그인</h1>
           </div>
           <Link to={withNextQuery("/signup", nextPath)} className="signup-page__login-link">
             회원가입

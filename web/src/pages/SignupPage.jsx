@@ -9,6 +9,7 @@ import "./SignupPage.css";
 
 const INITIAL_FORM = {
   name: "",
+  nickname: "",
   email: "",
   password: "",
   confirmPassword: "",
@@ -55,6 +56,7 @@ export default function SignupPage() {
     try {
       await signup({
         name: form.name.trim(),
+        nickname: form.nickname.trim(),
         email: form.email.trim(),
         password: form.password,
       });
@@ -73,7 +75,7 @@ export default function SignupPage() {
         <header className="signup-page__header">
           <div>
             <span className="signup-page__eyebrow">Aegis Property</span>
-            <h1 className="signup-page__title gradient-text">회원가입</h1>
+            <h1 className="signup-page__title">회원가입</h1>
           </div>
           <Link to={loginPath(nextPath)} className="signup-page__login-link">
             로그인
@@ -108,6 +110,20 @@ export default function SignupPage() {
               onChange={handleChange}
               autoComplete="name"
               aria-invalid={Boolean(errors.name)}
+            />
+          </FormField>
+
+          <FormField id="nickname" label="닉네임" error={errors.nickname}>
+            <input
+              id="nickname"
+              name="nickname"
+              type="text"
+              className={inputClass("nickname")}
+              placeholder="커뮤니티에 표시될 닉네임"
+              value={form.nickname}
+              onChange={handleChange}
+              autoComplete="nickname"
+              aria-invalid={Boolean(errors.nickname)}
             />
           </FormField>
 

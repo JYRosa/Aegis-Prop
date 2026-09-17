@@ -8,6 +8,7 @@ RAG-LLM 파이프라인 터미널 테스트 도구.
 import sys
 import os
 import re
+from pathlib import Path
 
 import requests
 import torch
@@ -23,7 +24,7 @@ from langchain.retrievers import EnsembleRetriever
 from langchain_community.retrievers import BM25Retriever
 
 torch.set_num_threads(4)
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 AI_DIR = os.path.join(os.path.dirname(__file__), "..", "backend-ai")
 VECTOR_DB_PATH = os.path.join(AI_DIR, "my_vector_db")

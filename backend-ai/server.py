@@ -9,6 +9,7 @@ import os
 import re
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import requests
 import torch
@@ -24,10 +25,10 @@ from langchain_community.vectorstores import Chroma
 from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
 
-from ocr import process_images
+from ocr import get_ocr, process_images
 
 torch.set_num_threads(4)
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 logger = logging.getLogger("aegis-ai")
 logging.basicConfig(level=logging.INFO)
@@ -75,6 +76,12 @@ async def lifespan(app: FastAPI):
 
     rag["compression"] = compression
     rag["ensemble"] = ensemble
+
+    try:
+        get_ocr()
+        logger.info("OCR 모델 로드 완료")
+    except Exception as exc:
+        logger.warning("OCR 사전 로드 실패 (첫 요청 시 재시도): %s", exc)
 
     logger.info("AI 서버 준비 완료")
     yield
@@ -185,7 +192,10 @@ async def analyze_contract(files: list[UploadFile] = File(...)):
 
     # 2) PaddleOCR 텍스트 추출
     logger.info("OCR 처리 중 (%d장)...", len(images))
-    ocr_result = process_images(images)
+    try:
+        ocr_result = process_images(images)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
     full_text = ocr_result["full_text"]
     special_terms = ocr_result["special_terms"]
 
@@ -194,11 +204,18 @@ async def analyze_contract(files: list[UploadFile] = File(...)):
             422, "이미지에서 텍스트를 인식하지 못했습니다. 더 선명한 이미지를 업로드해 주세요."
         )
 
-    query_text = special_terms or full_text
+    if not special_terms:
+        logger.info("OCR 완료 — 전체 %d자, 특약사항 미발견", len(full_text))
+        raise HTTPException(
+            422,
+            "계약서에서 특약사항 영역을 찾지 못했습니다. 특약이 보이는 페이지를 선명하게 올려 주세요.",
+        )
+
+    query_text = special_terms
     logger.info(
-        "OCR 완료 — 전체 %d자, 특약사항 %s",
+        "OCR 완료 — 전체 %d자, 특약사항 %d자",
         len(full_text),
-        f"{len(special_terms)}자" if special_terms else "미발견(전체 텍스트 사용)",
+        len(special_terms),
     )
 
     # 3) 키워드 추출

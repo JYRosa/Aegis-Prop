@@ -1,23 +1,29 @@
-# backend-ai-sub — RAG-LLM 테스트 도구
+# backend-ai-sub — AI 파이프라인 테스트 도구
 
-터미널에서 특약사항을 직접 입력하고 RAG → LLM 분석 결과를 확인하는 테스트 도구입니다.
+`backend-ai/venv` 가상환경을 공유합니다. **OCR 테스트는 AI 서버를 켜지 않습니다.**
 
-## 실행 방법
+## OCR만 테스트 (`test_ocr.py`)
+
+계약서 인식 → 특약 추출 → 전처리까지만 실행합니다. FastAPI, RAG, RunPod을 쓰지 않습니다.
+
+```bash
+cd backend-ai-sub
+..\backend-ai\venv\Scripts\python.exe test_ocr.py
+```
+
+경로를 붙여넣으면 결과가 터미널과 `ocr_last_result.txt`에 저장됩니다. Windows 콘솔에서 한글이 깨져도 이 파일을 에디터로 보면 됩니다.
+
+```bash
+..\backend-ai\venv\Scripts\python.exe test_ocr.py 계약서.jpg
+..\backend-ai\venv\Scripts\python.exe test_ocr.py 폴더경로
+..\backend-ai\venv\Scripts\python.exe test_ocr.py --self-test
+```
+
+## RAG-LLM 테스트 (`test_rag.py`)
+
+이미 추출된 특약 텍스트를 직접 넣고 분석만 확인합니다. (벡터 DB 로딩 필요, OCR 없음)
 
 ```bash
 cd backend-ai-sub
 ..\backend-ai\venv\Scripts\python.exe test_rag.py
 ```
-
-## 동작 흐름
-
-1. 특약사항 텍스트 입력
-2. RunPod AI → 검색 키워드 추출
-3. 벡터 DB (ChromaDB) + BM25 하이브리드 검색 → 리랭커 정밀 채점
-4. 국가법령정보센터 API 실시간 판례 검색 (보조)
-5. RunPod LLM → 독소조항 분석 결과 출력
-
-## 의존성
-
-`backend-ai/venv` 가상환경을 공유합니다. 별도 설치 불필요.
-벡터 DB는 `backend-ai/my_vector_db`를 참조합니다.

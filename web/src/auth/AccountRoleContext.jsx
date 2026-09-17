@@ -19,6 +19,7 @@ function toUser(payload) {
     id: payload.id,
     email: payload.email ?? "",
     name: payload.name ?? "",
+    nickname: payload.nickname ?? "",
   };
 }
 

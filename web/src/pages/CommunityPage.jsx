@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
 import { fetchPosts, createPost } from "../api/postApi.js";
 import { ApiError } from "../api/client.js";
+import PostForm from "../components/PostForm.jsx";
 import "./CommunityPage.css";
 
 function formatDate(isoString) {
@@ -19,7 +20,6 @@ export default function CommunityPage() {
   const [error, setError] = useState("");
   const [keyword, setKeyword] = useState("");
   const [showWrite, setShowWrite] = useState(false);
-  const [writeForm, setWriteForm] = useState({ title: "", content: "" });
   const [writeError, setWriteError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -60,11 +60,10 @@ export default function CommunityPage() {
       )
     : posts;
 
-  const handleWriteSubmit = async (event) => {
-    event.preventDefault();
+  const handleWriteSubmit = async ({ title, content, files, keepImages }) => {
     setWriteError("");
 
-    if (!writeForm.title.trim() || !writeForm.content.trim()) {
+    if (!title || !content) {
       setWriteError("제목과 내용을 모두 입력해 주세요.");
       return;
     }
@@ -72,11 +71,7 @@ export default function CommunityPage() {
     setSubmitting(true);
 
     try {
-      await createPost(token, {
-        title: writeForm.title.trim(),
-        content: writeForm.content.trim(),
-      });
-      setWriteForm({ title: "", content: "" });
+      await createPost(token, { title, content, files, keepImages });
       setShowWrite(false);
       await loadPosts();
     } catch (err) {
@@ -112,41 +107,13 @@ export default function CommunityPage() {
       </div>
 
       {showWrite && isAuthenticated && (
-        <form className="community__write-panel" onSubmit={handleWriteSubmit}>
-          <input
-            className="community__write-input"
-            placeholder="제목"
-            value={writeForm.title}
-            onChange={(e) =>
-              setWriteForm((prev) => ({ ...prev, title: e.target.value }))
-            }
-          />
-          <textarea
-            className="community__write-textarea"
-            placeholder="내용을 입력하세요"
-            value={writeForm.content}
-            onChange={(e) =>
-              setWriteForm((prev) => ({ ...prev, content: e.target.value }))
-            }
-          />
-          {writeError && <p className="community__error">{writeError}</p>}
-          <div className="community__write-actions">
-            <button
-              type="button"
-              className="community__write-cancel"
-              onClick={() => setShowWrite(false)}
-            >
-              취소
-            </button>
-            <button
-              type="submit"
-              className="community__write-submit"
-              disabled={submitting}
-            >
-              {submitting ? "등록 중…" : "등록"}
-            </button>
-          </div>
-        </form>
+        <PostForm
+          submitting={submitting}
+          error={writeError}
+          submitLabel="등록"
+          onCancel={() => setShowWrite(false)}
+          onSubmit={handleWriteSubmit}
+        />
       )}
 
       <form className="community__search" onSubmit={handleSearch}>
@@ -182,22 +149,27 @@ export default function CommunityPage() {
         {!loading &&
           !error &&
           filteredPosts.map((post, index) => (
-            <li className="community__row community__row--post" key={post.id}>
-              <span className="community__cell community__cell--center">
-                {filteredPosts.length - index}
-              </span>
-              <span className="community__cell community__cell--title">
-                {post.title}
-              </span>
-              <span className="community__cell community__cell--center">
-                {post.authorName}
-              </span>
-              <span className="community__cell community__cell--center">
-                {formatDate(post.createdAt)}
-              </span>
-              <span className="community__cell community__cell--center">
-                {post.viewCount}
-              </span>
+            <li key={post.id}>
+              <Link
+                to={`/community/${post.id}`}
+                className="community__row community__row--post"
+              >
+                <span className="community__cell community__cell--center">
+                  {filteredPosts.length - index}
+                </span>
+                <span className="community__cell community__cell--title">
+                  {post.title}
+                </span>
+                <span className="community__cell community__cell--center">
+                  {post.authorName}
+                </span>
+                <span className="community__cell community__cell--center">
+                  {formatDate(post.createdAt)}
+                </span>
+                <span className="community__cell community__cell--center">
+                  {post.viewCount}
+                </span>
+              </Link>
             </li>
           ))}
       </ul>

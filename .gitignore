@@ -1,10 +1,41 @@
+# 의존성
 node_modules/
+
+# 환경 변수 (루트 .env만 사용, .env.example은 커밋)
 .env
+.env.local
+.env.*.local
+
+# 로그
 *.log
-dist/
-.expo/
-build/
-.DS_Store
+ocr_last_result.txt
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# OS
+.DS_Store
+
+# 프론트/공통 빌드
+dist/
+build/
+
+# 모바일
+.expo/
+web-build/
+
+# Python / AI
+__pycache__/
+venv/
+.venv/
+rag_env/
+my_vector_db/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.onnx
+*.sqlite3
+
+# 게시글 첨부 이미지
+uploads/

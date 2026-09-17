@@ -1,4 +1,6 @@
-import { apiRequest } from "./client.js";
+import { apiRequest, ApiError } from "./client.js";
+
+const API_BASE = import.meta.env.VITE_API_BASE || "/api/v1";
 
 export function fetchPosts({ page = 1, limit = 10 } = {}) {
   const params = new URLSearchParams({
@@ -13,19 +15,48 @@ export function fetchPost(id) {
   return apiRequest(`/posts/${id}`);
 }
 
-export function createPost(token, data) {
-  return apiRequest("/posts", {
-    method: "POST",
-    token,
-    body: data,
-  });
+export function incrementPostView(id) {
+  return apiRequest(`/posts/${id}/views`, { method: "POST" });
 }
 
-export function createComment(token, postId, content) {
+async function sendPostForm(path, method, token, { title, content, files, keepImages }) {
+  const formData = new FormData();
+  formData.append("title", title);
+  formData.append("content", content);
+  formData.append("keepImages", JSON.stringify(keepImages ?? []));
+  (files ?? []).forEach((file) => formData.append("images", file));
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  });
+
+  const payload = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new ApiError(
+      payload.message || `요청 실패 (${res.status})`,
+      res.status,
+    );
+  }
+
+  return payload;
+}
+
+export function createPost(token, data) {
+  return sendPostForm("/posts", "POST", token, data);
+}
+
+export function updatePost(token, id, data) {
+  return sendPostForm(`/posts/${id}`, "PUT", token, data);
+}
+
+export function createComment(token, postId, content, parentId) {
   return apiRequest(`/posts/${postId}/comments`, {
     method: "POST",
     token,
-    body: { content },
+    body: parentId ? { content, parentId } : { content },
   });
 }
 

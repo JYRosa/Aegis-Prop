@@ -2,6 +2,7 @@ import sys
 import os
 import gc
 import re
+from pathlib import Path
 import requests
 import xmltodict
 import torch
@@ -19,7 +20,7 @@ from langchain_community.retrievers import BM25Retriever
 # ==========================================
 # 1. 설정 및 로드
 # ==========================================
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 API_KEY = os.getenv("LSC_API_KEY")
 RUNPOD_BASE = os.getenv("RUNPOD_URL", "https://c5h5x6slt2t4ed-8000.proxy.runpod.net").rstrip("/")
 RUNPOD_URL = f"{RUNPOD_BASE}/analyze"
@@ -99,7 +100,7 @@ def fetch_live_precedent(keyword):
 def analyze_with_runpod(context, clause):
     try:
         if not RUNPOD_API_KEY:
-            return "서버 연결 오류: RUNPOD_API_KEY가 없습니다. backend-ai/.env 에 키를 넣어 주세요."
+            return "서버 연결 오류: RUNPOD_API_KEY가 없습니다. 레포 루트 .env 에 키를 넣어 주세요."
         response = requests.post(
             RUNPOD_URL,
             json={"clause": clause, "law": context or None},

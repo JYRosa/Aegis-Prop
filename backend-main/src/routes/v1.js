@@ -3,6 +3,7 @@ import authRouter from "./auth.js";
 import postsRouter from "./posts.js";
 import commentsRouter from "./comments.js";
 import usersRouter from "./users.js";
+import contractsRouter from "./contracts.js";
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use("/auth", authRouter);
 router.use("/users", usersRouter);
 router.use("/posts", postsRouter);
 router.use("/comments", commentsRouter);
+router.use("/contracts", contractsRouter);
 
 export default router;

@@ -5,6 +5,7 @@ import ContractAnalyzePage from "./pages/ContractAnalyzePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import SignupPage from "./pages/SignupPage.jsx";
 import CommunityPage from "./pages/CommunityPage.jsx";
+import PostDetailPage from "./pages/PostDetailPage.jsx";
 import MyPage from "./pages/MyPage.jsx";
 import RequireAuth from "./auth/RequireAuth.jsx";
 
@@ -32,6 +33,7 @@ export default function App() {
           }
         />
         <Route path="community" element={<CommunityPage />} />
+        <Route path="community/:postId" element={<PostDetailPage />} />
       </Route>
     </Routes>
   );

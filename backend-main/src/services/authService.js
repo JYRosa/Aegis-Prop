@@ -27,8 +27,13 @@ function issueSession(user) {
  */
 export async function signupUser(body) {
   const name = requireString(body.name, "이름");
+  const nickname = requireString(body.nickname, "닉네임");
   const email = requireEmail(body.email);
   const password = requireString(body.password, "비밀번호");
+
+  if (nickname.length < 2 || nickname.length > 20) {
+    throw new AppError("닉네임은 2자 이상 20자 이하여야 합니다.", 400);
+  }
 
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new AppError(
@@ -37,10 +42,18 @@ export async function signupUser(body) {
     );
   }
 
-  const existing = await prisma.user.findUnique({ where: { email } });
+  const existingEmail = await prisma.user.findUnique({ where: { email } });
 
-  if (existing) {
+  if (existingEmail) {
     throw new AppError("이미 사용 중인 이메일입니다.", 409);
+  }
+
+  const existingNickname = await prisma.user.findFirst({
+    where: { nickname: { equals: nickname, mode: "insensitive" } },
+  });
+
+  if (existingNickname) {
+    throw new AppError("이미 사용 중인 닉네임입니다.", 409);
   }
 
   const hashedPassword = await hashPassword(password);
@@ -50,6 +63,7 @@ export async function signupUser(body) {
       email,
       password: hashedPassword,
       name,
+      nickname,
     },
   });
 
