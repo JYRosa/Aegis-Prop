@@ -199,7 +199,7 @@ export default function ContractAnalyzePage() {
                 </h2>
                 <pre className="analyze-result__text">{result.special_terms}</pre>
                 {result.saved && (
-                  <p className="analyze-result__notice">특약사항이 계정에 저장되었습니다.</p>
+                  <p className="analyze-result__notice">분석 결과가 계정에 저장되었습니다.</p>
                 )}
               </section>
 

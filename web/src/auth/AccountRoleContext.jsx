@@ -84,6 +84,21 @@ export function AccountRoleProvider({ children }) {
     [applySession],
   );
 
+  const updateProfile = useCallback(
+    async ({ nickname }) => {
+      const res = await userApi.updateMe(token, nickname);
+      setUser(toUser(res.data));
+      return res.data;
+    },
+    [token],
+  );
+
+  const deleteAccount = useCallback(async () => {
+    const res = await userApi.deleteMe(token);
+    clearSession();
+    return res;
+  }, [token, clearSession]);
+
   const logout = useCallback(() => {
     clearSession();
   }, [clearSession]);
@@ -96,9 +111,21 @@ export function AccountRoleProvider({ children }) {
       loading,
       login,
       signup,
+      updateProfile,
+      deleteAccount,
       logout,
     }),
-    [token, user, isAuthenticated, loading, login, signup, logout],
+    [
+      token,
+      user,
+      isAuthenticated,
+      loading,
+      login,
+      signup,
+      updateProfile,
+      deleteAccount,
+      logout,
+    ],
   );
 
   return (

@@ -1,43 +1,348 @@
-.my-page__card {
-  display: flex;
-  flex-direction: column;
-  gap: 1.35rem;
-  padding-top: 0.25rem;
+.my-page {
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
 }
 
-.my-page__profile {
-  padding: 0.15rem 0 1.25rem;
+.my-page__header {
+  padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--border);
 }
 
-.my-page__name {
+.my-page__title {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 1.75rem;
+  letter-spacing: -0.035em;
 }
 
-.my-page__email {
-  margin: 0.3rem 0 0;
-  font-size: 0.92rem;
+.my-page__description {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.my-page__section {
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.my-page__section:last-child {
+  border-bottom: 0;
+}
+
+.my-page__section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.my-page__section-title {
+  margin: 0 0 1.1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.my-page__section-heading .my-page__section-title {
+  margin-bottom: 1.1rem;
+}
+
+.my-page__section-link,
+.my-page__text-link,
+.my-page__text-button {
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
+.my-page__section-link:hover,
+.my-page__text-link:hover,
+.my-page__text-button:hover {
   color: var(--muted);
 }
 
-.my-page__logout,
-.signup__back {
-  align-self: flex-start;
-  min-height: 2.4rem;
-  padding: 0 0.95rem;
+.my-page__details {
+  margin: 0;
+}
+
+.my-page__detail-row {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  padding: 0.95rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.my-page__detail-row:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.my-page__detail-row dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.my-page__detail-row dd {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+.my-page__value-action,
+.my-page__edit-form,
+.my-page__account-actions,
+.my-page__delete-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.my-page__value-action {
+  justify-content: space-between;
+}
+
+.my-page__edit-form {
+  flex-wrap: wrap;
+}
+
+.my-page__input {
+  width: min(100%, 18rem);
+  min-height: 2.35rem;
+  padding: 0 0.7rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
   color: var(--text);
-  font-size: 0.875rem;
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.my-page__input:focus {
+  border-color: var(--text);
+}
+
+.my-page__button {
+  min-height: 2.35rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.84rem;
   font-weight: 500;
   cursor: pointer;
 }
 
-.my-page__logout:hover,
-.signup__back:hover {
+.my-page__button:hover:not(:disabled) {
   border-color: var(--text);
+}
+
+.my-page__button--primary {
+  border-color: var(--charcoal);
+  background: var(--charcoal);
+  color: var(--text-invert);
+}
+
+.my-page__button--primary:hover:not(:disabled) {
+  background: var(--charcoal-hover);
+}
+
+.my-page__button--danger {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--text-invert);
+}
+
+.my-page__button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.my-page__text-button {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  cursor: pointer;
+}
+
+.my-page__text-button--danger {
+  color: var(--muted);
+}
+
+.my-page__feedback:empty {
+  display: none;
+}
+
+.my-page__feedback p,
+.my-page__status,
+.my-page__empty p,
+.my-page__delete-confirm p {
+  margin: 0;
+}
+
+.my-page__feedback {
+  margin-top: 0.45rem;
+}
+
+.my-page__error,
+.my-page__success,
+.my-page__status,
+.my-page__empty,
+.my-page__delete-confirm p {
+  font-size: 0.85rem;
+}
+
+.my-page__error {
+  color: var(--text);
+}
+
+.my-page__success,
+.my-page__status,
+.my-page__empty,
+.my-page__delete-confirm p {
+  color: var(--muted);
+}
+
+.my-page__status,
+.my-page__empty {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.my-page__empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.my-page__posts {
+  border-top: 1px solid var(--border);
+}
+
+.my-page__post-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.my-page__post-row--header {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.my-page__post-row--header span:last-child,
+.my-page__post-row time {
+  text-align: right;
+}
+
+.my-page__post-row--item {
+  color: inherit;
+  text-decoration: none;
+}
+
+.my-page__post-row--item:hover .my-page__post-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.my-page__post-title {
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.my-page__post-row time {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.my-page__account-actions {
+  flex-wrap: wrap;
+}
+
+.my-page__delete-confirm {
+  margin-top: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.my-page__delete-confirm h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.my-page__delete-actions {
+  margin-top: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .my-page__section {
+    padding: 1.6rem 0;
+  }
+
+  .my-page__detail-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .my-page__value-action {
+    align-items: flex-start;
+  }
+
+  .my-page__edit-form {
+    align-items: stretch;
+  }
+
+  .my-page__input {
+    width: 100%;
+  }
+
+  .my-page__post-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .my-page__empty {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+.my-page__analyses {
+  border-top: 1px solid var(--border);
+}
+
+.my-page__analysis-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 7rem 5rem;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.my-page__analysis-row--header {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.my-page__analysis-row > :last-child {
+  justify-self: end;
+}
+
+@media (max-width: 640px) {
+  .my-page__analysis-row {
+    grid-template-columns: minmax(6rem, 1fr) auto auto;
+    gap: 0.65rem;
+  }
 }
