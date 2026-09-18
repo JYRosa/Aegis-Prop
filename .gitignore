@@ -9,6 +9,7 @@ node_modules/
 # 로그
 *.log
 ocr_last_result.txt
+backend-ai/performance_logs/*.json
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -28,6 +29,9 @@ web-build/
 __pycache__/
 venv/
 .venv/
+backend-ai/.venv-gpu/
+backend-ai/.venv-rag-gpu/
+backend-ai/.venv-ai-gpu/
 rag_env/
 my_vector_db/
 *.pt
