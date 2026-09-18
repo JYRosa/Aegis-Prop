@@ -292,7 +292,7 @@ def _mapping_get(obj: Any, key: str, default: Any = None) -> Any:
 def _blocks_from_ocr_result(result: Any, page: int) -> list[dict]:
     pages = result if isinstance(result, list) else [result]
     blocks: list[dict] = []
-    for item in pages:
+    for result_index, item in enumerate(pages):
         if item is None:
             continue
         texts = _mapping_get(item, "rec_texts") or []
@@ -323,11 +323,96 @@ def _blocks_from_ocr_result(result: Any, page: int) -> list[dict]:
                     "cx": (x1 + x2) / 2,
                     "cy": (y1 + y2) / 2,
                     "page": page,
+                    "result_index": result_index,
+                    "detection_index": i,
                 }
             )
     blocks.sort(key=lambda b: (b["cy"], b["cx"]))
     return blocks
 
+
+def debug_ocr_blocks(blocks: list[dict]) -> None:
+    """명시적으로 활성화된 경우에만 OCR block의 좌표 진단 정보를 기록합니다."""
+    if os.getenv("OCR_BLOCK_DEBUG", "").lower() not in {"1", "true", "yes", "on"}:
+        return
+    for block in blocks:
+        logger.info(
+            "[OCR BLOCK DEBUG] detection_index=%s text=%r score=%.6f "
+            "x1=%.1f y1=%.1f x2=%.1f y2=%.1f cx=%.1f cy=%.1f height=%.1f",
+            block.get("detection_index"),
+            block.get("text", ""),
+            float(block.get("confidence", 0.0)),
+            float(block.get("x1", 0.0)),
+            float(block.get("y1", 0.0)),
+            float(block.get("x2", 0.0)),
+            float(block.get("y2", 0.0)),
+            float(block.get("cx", 0.0)),
+            float(block.get("cy", 0.0)),
+            float(block.get("y2", 0.0)) - float(block.get("y1", 0.0)),
+        )
+
+
+def _reading_order(blocks: list[dict]) -> list[dict]:
+    """세로 영역이 충분히 겹치는 block을 같은 줄로 묶어 읽기 순서를 복원합니다."""
+    if len(blocks) < 2:
+        return list(blocks)
+
+    def _value(block: dict, key: str) -> float:
+        return float(block.get(key, 0.0))
+
+    def _overlap_ratio(left: dict, right: dict) -> float:
+        overlap = max(
+            0.0,
+            min(_value(left, "y2"), _value(right, "y2"))
+            - max(_value(left, "y1"), _value(right, "y1")),
+        )
+        smaller_height = min(
+            max(0.0, _value(left, "y2") - _value(left, "y1")),
+            max(0.0, _value(right, "y2") - _value(right, "y1")),
+        )
+        return overlap / smaller_height if smaller_height else 0.0
+
+    lines: list[list[dict]] = []
+    for block in sorted(
+        blocks,
+        key=lambda item: (
+            _value(item, "y1"),
+            _value(item, "cy"),
+            _value(item, "x1"),
+        ),
+    ):
+        matches = []
+        for index, line in enumerate(lines):
+            overlap = max(_overlap_ratio(block, member) for member in line)
+            if overlap >= 0.5:
+                line_y = sum(_value(member, "cy") for member in line) / len(line)
+                matches.append((overlap, -abs(_value(block, "cy") - line_y), index))
+        if matches:
+            _, _, line_index = max(matches)
+            lines[line_index].append(block)
+        else:
+            lines.append([block])
+
+    lines.sort(
+        key=lambda line: (
+            sum(_value(block, "cy") for block in line) / len(line),
+            min(_value(block, "y1") for block in line),
+        )
+    )
+    ordered = []
+    for line in lines:
+        # NUMBER_ONLY block도 실제 x1이 본문보다 왼쪽이면 자연스럽게 줄 맨 앞에 온다.
+        ordered.extend(
+            sorted(
+                line,
+                key=lambda block: (
+                    _value(block, "x1"),
+                    0 if NUMBER_ONLY_RE.match(str(block.get("text", "")).strip()) else 1,
+                    _value(block, "cx"),
+                ),
+            )
+        )
+    return ordered
 
 def ocr_image(
     image_bytes: bytes,
@@ -363,6 +448,7 @@ def ocr_image(
 
     started = time.perf_counter()
     blocks = _blocks_from_ocr_result(result, page)
+    debug_ocr_blocks(blocks)
     if timing is not None:
         timing["result_parse"] = time.perf_counter() - started
     return blocks
@@ -501,7 +587,7 @@ def extract_special_terms_from_pages(pages: list[list[dict]]) -> str | None:
         return text or None
 
     for raw_blocks in pages:
-        blocks = sorted(raw_blocks, key=lambda b: (b["cy"], b["cx"]))
+        blocks = _reading_order(raw_blocks)
         if title is None:
             heading = next((b for b in blocks if _is_title_text(b["text"])), None)
             if heading is None:
