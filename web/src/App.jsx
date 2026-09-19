@@ -7,6 +7,7 @@ import SignupPage from "./pages/SignupPage.jsx";
 import CommunityPage from "./pages/CommunityPage.jsx";
 import PostDetailPage from "./pages/PostDetailPage.jsx";
 import MyPage from "./pages/MyPage.jsx";
+import AnalysisHistoryDetailPage from "./pages/AnalysisHistoryDetailPage.jsx";
 import RequireAuth from "./auth/RequireAuth.jsx";
 
 export default function App() {
@@ -29,6 +30,14 @@ export default function App() {
           element={
             <RequireAuth>
               <MyPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="account/analyses/:analysisId"
+          element={
+            <RequireAuth>
+              <AnalysisHistoryDetailPage />
             </RequireAuth>
           }
         />

@@ -69,11 +69,14 @@ model Comment {
   @@map("comments")
 }
 
-/// 계약서 이미지에서 추출한 특약사항 (OCR 전체 텍스트·분석 결과는 저장하지 않음)
+/// 계약서 이미지에서 추출한 특약사항과 완료된 분석 결과
 model SpecialTerm {
-  id        String   @id @default(cuid())
-  content   String   @db.Text
-  createdAt DateTime @default(now()) @map("created_at")
+  id         String   @id @default(cuid())
+  content    String   @db.Text
+  analysis   String?  @db.Text
+  ragContext String?  @map("rag_context") @db.Text
+  riskLevel  String?  @map("risk_level")
+  createdAt  DateTime @default(now()) @map("created_at")
 
   userId String @map("user_id")
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -1,0 +1,51 @@
+.analysis-history__back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-underline-offset: 3px;
+}
+
+.analysis-history__meta {
+  display: flex;
+  gap: 2rem;
+  margin: 1rem 0 0;
+}
+
+.analysis-history__meta div {
+  display: flex;
+  gap: 0.55rem;
+}
+
+.analysis-history__meta dt {
+  color: var(--muted);
+}
+
+.analysis-history__meta dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.analysis-history__status {
+  margin: 0;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.analysis-history__status p {
+  margin: 0 0 0.6rem;
+}
+
+.analysis-history__status a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .analysis-history__meta {
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+}

@@ -44,13 +44,19 @@ export async function analyzeAndSaveSpecialTerms(userId, req) {
     throw new AppError(extractAiError(payload, response.status), response.status);
   }
 
-  const saved = await saveSpecialTerm(userId, payload.special_terms);
+  const analysis = payload.analysis ?? "";
+  const ragContext = payload.rag_context ?? null;
+  const saved = await saveSpecialTerm(userId, {
+    content: payload.special_terms,
+    analysis,
+    ragContext,
+  });
 
   return {
     ocr_text: payload.ocr_text ?? "",
     special_terms: payload.special_terms ?? null,
-    analysis: payload.analysis ?? "",
-    rag_context: payload.rag_context ?? null,
+    analysis,
+    rag_context: ragContext,
     saved,
   };
 }

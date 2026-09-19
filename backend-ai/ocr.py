@@ -12,6 +12,7 @@ import logging
 import os
 import re
 import tempfile
+import time
 from typing import Any
 
 from PIL import Image, ImageOps
@@ -153,8 +154,11 @@ def _register_heif() -> None:
         pass
 
 
-def decode_image(image_bytes: bytes) -> Image.Image:
+def decode_image(
+    image_bytes: bytes, timing: dict[str, float | int] | None = None
+) -> Image.Image:
     """바이트 → RGB, EXIF 회전 반영. 짧은 변은 최소 해상도로 키운다."""
+    started = time.perf_counter()
     _register_heif()
     bio = io.BytesIO(image_bytes)
     try:
@@ -164,25 +168,36 @@ def decode_image(image_bytes: bytes) -> Image.Image:
         raise ValueError(
             "이미지를 열 수 없습니다. JPEG, PNG, WebP로 올려 주세요."
         ) from exc
+    if timing is not None:
+        timing["image_decode"] = time.perf_counter() - started
 
-    img = ImageOps.exif_transpose(img) or img
-    if img.mode != "RGB":
-        img = img.convert("RGB")
+    started = time.perf_counter()
+    try:
+        img = ImageOps.exif_transpose(img) or img
+        if img.mode != "RGB":
+            img = img.convert("RGB")
 
-    width, height = img.size
-    long_side = max(width, height)
-    if long_side <= 0:
-        return img
-    if long_side < MIN_LONG_SIDE:
-        scale = MIN_LONG_SIDE / long_side
-    elif long_side > MAX_LONG_SIDE:
-        scale = MAX_LONG_SIDE / long_side
-    else:
-        return img
-    return img.resize(
-        (max(1, int(width * scale)), max(1, int(height * scale))),
-        Image.Resampling.LANCZOS,
-    )
+        width, height = img.size
+        if timing is not None:
+            timing["width"] = width
+            timing["height"] = height
+
+        long_side = max(width, height)
+        if long_side <= 0:
+            return img
+        if long_side < MIN_LONG_SIDE:
+            scale = MIN_LONG_SIDE / long_side
+        elif long_side > MAX_LONG_SIDE:
+            scale = MAX_LONG_SIDE / long_side
+        else:
+            return img
+        return img.resize(
+            (max(1, int(width * scale)), max(1, int(height * scale))),
+            Image.Resampling.LANCZOS,
+        )
+    finally:
+        if timing is not None:
+            timing["image_preprocess"] = time.perf_counter() - started
 
 
 def get_ocr():
@@ -197,6 +212,8 @@ def get_ocr():
 
     from paddleocr import PaddleOCR
 
+    ocr_device = os.getenv("OCR_DEVICE", "cpu")
+
     # UVDoc 펼침 + server det는 Windows CPU에서 0xC0000005로 프로세스가 죽는다.
     kwargs = {
         "lang": "korean",
@@ -206,7 +223,7 @@ def get_ocr():
         "text_detection_model_name": "PP-OCRv5_mobile_det",
         "text_recognition_model_name": "korean_PP-OCRv5_mobile_rec",
         "enable_mkldnn": False,
-        "device": "cpu",
+        "device": ocr_device,
     }
     try:
         _ocr_instance = PaddleOCR(**kwargs)
@@ -217,7 +234,7 @@ def get_ocr():
             use_doc_unwarping=False,
             use_textline_orientation=False,
             enable_mkldnn=False,
-            device="cpu",
+            device=ocr_device,
         )
     return _ocr_instance
 
@@ -275,7 +292,7 @@ def _mapping_get(obj: Any, key: str, default: Any = None) -> Any:
 def _blocks_from_ocr_result(result: Any, page: int) -> list[dict]:
     pages = result if isinstance(result, list) else [result]
     blocks: list[dict] = []
-    for item in pages:
+    for result_index, item in enumerate(pages):
         if item is None:
             continue
         texts = _mapping_get(item, "rec_texts") or []
@@ -306,34 +323,135 @@ def _blocks_from_ocr_result(result: Any, page: int) -> list[dict]:
                     "cx": (x1 + x2) / 2,
                     "cy": (y1 + y2) / 2,
                     "page": page,
+                    "result_index": result_index,
+                    "detection_index": i,
                 }
             )
     blocks.sort(key=lambda b: (b["cy"], b["cx"]))
     return blocks
 
 
-def ocr_image(image_bytes: bytes, page: int = 0) -> list[dict]:
+def debug_ocr_blocks(blocks: list[dict]) -> None:
+    """명시적으로 활성화된 경우에만 OCR block의 좌표 진단 정보를 기록합니다."""
+    if os.getenv("OCR_BLOCK_DEBUG", "").lower() not in {"1", "true", "yes", "on"}:
+        return
+    for block in blocks:
+        logger.info(
+            "[OCR BLOCK DEBUG] detection_index=%s text=%r score=%.6f "
+            "x1=%.1f y1=%.1f x2=%.1f y2=%.1f cx=%.1f cy=%.1f height=%.1f",
+            block.get("detection_index"),
+            block.get("text", ""),
+            float(block.get("confidence", 0.0)),
+            float(block.get("x1", 0.0)),
+            float(block.get("y1", 0.0)),
+            float(block.get("x2", 0.0)),
+            float(block.get("y2", 0.0)),
+            float(block.get("cx", 0.0)),
+            float(block.get("cy", 0.0)),
+            float(block.get("y2", 0.0)) - float(block.get("y1", 0.0)),
+        )
+
+
+def _reading_order(blocks: list[dict]) -> list[dict]:
+    """세로 영역이 충분히 겹치는 block을 같은 줄로 묶어 읽기 순서를 복원합니다."""
+    if len(blocks) < 2:
+        return list(blocks)
+
+    def _value(block: dict, key: str) -> float:
+        return float(block.get(key, 0.0))
+
+    def _overlap_ratio(left: dict, right: dict) -> float:
+        overlap = max(
+            0.0,
+            min(_value(left, "y2"), _value(right, "y2"))
+            - max(_value(left, "y1"), _value(right, "y1")),
+        )
+        smaller_height = min(
+            max(0.0, _value(left, "y2") - _value(left, "y1")),
+            max(0.0, _value(right, "y2") - _value(right, "y1")),
+        )
+        return overlap / smaller_height if smaller_height else 0.0
+
+    lines: list[list[dict]] = []
+    for block in sorted(
+        blocks,
+        key=lambda item: (
+            _value(item, "y1"),
+            _value(item, "cy"),
+            _value(item, "x1"),
+        ),
+    ):
+        matches = []
+        for index, line in enumerate(lines):
+            overlap = max(_overlap_ratio(block, member) for member in line)
+            if overlap >= 0.5:
+                line_y = sum(_value(member, "cy") for member in line) / len(line)
+                matches.append((overlap, -abs(_value(block, "cy") - line_y), index))
+        if matches:
+            _, _, line_index = max(matches)
+            lines[line_index].append(block)
+        else:
+            lines.append([block])
+
+    lines.sort(
+        key=lambda line: (
+            sum(_value(block, "cy") for block in line) / len(line),
+            min(_value(block, "y1") for block in line),
+        )
+    )
+    ordered = []
+    for line in lines:
+        # NUMBER_ONLY block도 실제 x1이 본문보다 왼쪽이면 자연스럽게 줄 맨 앞에 온다.
+        ordered.extend(
+            sorted(
+                line,
+                key=lambda block: (
+                    _value(block, "x1"),
+                    0 if NUMBER_ONLY_RE.match(str(block.get("text", "")).strip()) else 1,
+                    _value(block, "cx"),
+                ),
+            )
+        )
+    return ordered
+
+def ocr_image(
+    image_bytes: bytes,
+    page: int = 0,
+    timing: dict[str, float | int] | None = None,
+) -> list[dict]:
     """한 장 OCR. 블록은 (y, x) 읽기 순."""
-    image = decode_image(image_bytes)
+    image = decode_image(image_bytes, timing=timing)
     print(f"인식 중… {image.size[0]}x{image.size[1]} (페이지 {page + 1})", flush=True)
     ocr = get_ocr()
 
+    started = time.perf_counter()
     fd, tmp_path = tempfile.mkstemp(suffix=".png")
     os.close(fd)
     try:
         image.save(tmp_path, format="PNG")
+        if timing is not None:
+            timing["temp_file_write"] = time.perf_counter() - started
+
+        started = time.perf_counter()
         result = ocr.predict(
             tmp_path,
             use_doc_unwarping=False,
             use_textline_orientation=False,
         )
+        if timing is not None:
+            timing["paddle_predict"] = time.perf_counter() - started
     finally:
         try:
             os.unlink(tmp_path)
         except OSError:
             pass
 
-    return _blocks_from_ocr_result(result, page)
+    started = time.perf_counter()
+    blocks = _blocks_from_ocr_result(result, page)
+    debug_ocr_blocks(blocks)
+    if timing is not None:
+        timing["result_parse"] = time.perf_counter() - started
+    return blocks
 
 
 def extract_full_text(blocks: list[dict]) -> str:
@@ -469,7 +587,7 @@ def extract_special_terms_from_pages(pages: list[list[dict]]) -> str | None:
         return text or None
 
     for raw_blocks in pages:
-        blocks = sorted(raw_blocks, key=lambda b: (b["cy"], b["cx"]))
+        blocks = _reading_order(raw_blocks)
         if title is None:
             heading = next((b for b in blocks if _is_title_text(b["text"])), None)
             if heading is None:
@@ -554,18 +672,60 @@ def process_images(images_bytes: list[bytes]) -> dict:
     """
     pages: list[list[dict]] = []
     full_parts: list[str] = []
+    ocr_detail = {
+        "image_decode": 0.0,
+        "image_preprocess": 0.0,
+        "temp_file_write": 0.0,
+        "paddle_predict": 0.0,
+        "result_parse": 0.0,
+        "special_term_extract": 0.0,
+    }
+    image_dimensions = []
+    paddle_predict_per_image = []
 
     for idx, img_bytes in enumerate(images_bytes):
-        blocks = ocr_image(img_bytes, page=idx)
+        image_timing: dict[str, float | int] = {}
+        blocks = ocr_image(img_bytes, page=idx, timing=image_timing)
         pages.append(blocks)
+
+        started = time.perf_counter()
         full_parts.append(extract_full_text(blocks))
+        image_timing["result_parse"] = (
+            float(image_timing.get("result_parse", 0.0))
+            + time.perf_counter()
+            - started
+        )
+
+        for name in ocr_detail:
+            if name != "special_term_extract":
+                ocr_detail[name] += float(image_timing.get(name, 0.0))
+        image_dimensions.append(
+            {
+                "width": int(image_timing.get("width", 0)),
+                "height": int(image_timing.get("height", 0)),
+            }
+        )
+        paddle_predict_per_image.append(
+            {
+                "index": idx + 1,
+                "seconds": float(image_timing.get("paddle_predict", 0.0)),
+            }
+        )
 
     full_text = "\n".join(part for part in full_parts if part).strip()
+
+    started = time.perf_counter()
     raw_terms = extract_special_terms_from_pages(pages)
     special_terms = normalize_special_terms(raw_terms)
+    ocr_detail["special_term_extract"] = time.perf_counter() - started
 
     return {
         "full_text": full_text,
         "special_terms": special_terms,
         "special_terms_raw": raw_terms,
+        "_performance": {
+            "ocr_detail": ocr_detail,
+            "image_dimensions": image_dimensions,
+            "paddle_predict_per_image": paddle_predict_per_image,
+        },
     }

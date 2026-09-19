@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
     envDir: repoRoot,
     server: {
       host: true,
+      allowedHosts: ["aegisprop-ai.com"],
       port: 5173,
       proxy: {
         "/api/ai": {
