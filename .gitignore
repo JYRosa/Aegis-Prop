@@ -43,3 +43,11 @@ my_vector_db/
 
 # 게시글 첨부 이미지
 uploads/
+
+# 테스트용 파일
+backend-ai-sub/
+backend-ai/build_vectordb.py
+backend-ai/detailed_prec_data.json
+backend-ai/main.py
+backend-ai/raw_law_data.json
+backend-ai/raw_prec_data.json
