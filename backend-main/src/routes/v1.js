@@ -4,6 +4,7 @@ import postsRouter from "./posts.js";
 import commentsRouter from "./comments.js";
 import usersRouter from "./users.js";
 import contractsRouter from "./contracts.js";
+import analyticsRouter from "./analytics.js";
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use("/users", usersRouter);
 router.use("/posts", postsRouter);
 router.use("/comments", commentsRouter);
 router.use("/contracts", contractsRouter);
+router.use("/analytics", analyticsRouter);
 
 export default router;

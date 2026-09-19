@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { UploadIcon, FileSearchIcon } from "../components/icons.jsx";
 import { useAccountRoles } from "../auth/AccountRoleContext.jsx";
 import { analyzeContract } from "../api/contractApi.js";
+import { trackAnalyticsEvent } from "../utils/analytics.js";
 import "./ContractAnalyzePage.css";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,image/heic";
@@ -163,12 +164,15 @@ export default function ContractAnalyzePage() {
     setResult(null);
     setError("");
     setSpecialTermsExpanded(false);
+    trackAnalyticsEvent("ANALYSIS_START");
 
     try {
       const payload = await analyzeContract(token, files);
       setResult(payload.data);
+      trackAnalyticsEvent("ANALYSIS_SUCCESS");
     } catch (err) {
       setError(err.message || "분석 중 오류가 발생했습니다.");
+      trackAnalyticsEvent("ANALYSIS_ERROR");
     } finally {
       setAnalyzing(false);
     }

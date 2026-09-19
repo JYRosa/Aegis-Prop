@@ -84,3 +84,17 @@ model SpecialTerm {
   @@index([userId, createdAt])
   @@map("special_terms")
 }
+
+/// 개인 식별정보 없이 세션 단위 사용 흐름만 기록하는 익명 방문 로그
+model VisitLog {
+  id        String   @id @default(cuid())
+  sessionId String   @map("session_id")
+  event     String
+  path      String?
+  source    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([sessionId])
+  @@map("visit_logs")
+}
