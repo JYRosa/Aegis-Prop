@@ -18,7 +18,8 @@ export default function MainPage() {
           </h1>
           <p className="home-lead">
             계약서 이미지를 올리면 특약사항을 읽고, 놓치기 쉬운 위험 조항을
-            점검합니다.
+            점검합니다.<br></br><br></br>
+            *특약 사항 외 모든 정보는 저장되지않습니다.
           </p>
           <Link to={analyzeLink} className="home-cta">
             무료로 시작하기
